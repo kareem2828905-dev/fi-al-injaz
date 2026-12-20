@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>في الإنجاز — تطبيق طلبات وتوصيل أونلاين (Firebase Live)</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --primary: #ff5a00;
+      --primary-dark: #e04d00;
+      --primary-soft: #fff1e8;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #be123c;
+      --danger-soft: #ffe4e6;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 10px 26px rgba(17, 24, 39, 0.10);
+      --radius-lg: 20px;
+      --radius-md: 15px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body { padding-bottom: 92px; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(180deg, #ff6a00 0%, #ff5200 100%);
+      color: #fff;
+      padding: 14px 16px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 24px rgba(255, 90, 0, 0.22);
+    }
+
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; margin-bottom: 12px;
+    }
+
+    .address-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff; border-radius: 999px;
+      padding: 7px 10px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; max-width: 54%;
+    }
+    .address-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .header-badges { display: flex; align-items: center; gap: 5px; }
+
+    .sync-badge {
+      background: rgba(17, 24, 39, 0.35);
+      color: #fff; border-radius: 999px;
+      padding: 6px 9px; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #facc15; display: inline-block;
+    }
+    .sync-dot.live { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+    .icon-pill {
+      background: #fff; color: var(--primary);
+      border: 0; border-radius: 999px;
+      padding: 7px 10px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .icon-pill.dark { background: #111827; color: #fff; }
+
+    .search-box {
+      display: flex; align-items: center;
+      background: #fff; border-radius: 14px;
+      padding: 2px 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+    .search-box input {
+      width: 100%; border: 0; outline: none;
+      padding: 11px 8px; font-size: 13.5px;
+      color: var(--text); background: transparent;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
+
+    .tab-section { display: none; animation: fadeIn 0.18s ease; }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Categories */
+    .cats-strip {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 2px 2px 10px; scrollbar-width: none;
+    }
+    .cats-strip::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 8px 13px;
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .cat-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Promo Carousel */
+    .promo-carousel {
+      display: flex; gap: 12px; overflow-x: auto;
+      scroll-snap-type: x mandatory; padding-bottom: 6px;
+      scrollbar-width: none; margin-bottom: 8px;
+    }
+    .promo-carousel::-webkit-scrollbar { display: none; }
+
+    .promo-card {
+      min-width: 86%; scroll-snap-align: start;
+      border-radius: var(--radius-lg); padding: 16px 18px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-md);
+    }
+    .promo-card.red { background: linear-gradient(125deg, #e11d48 0%, #9f1239 100%); }
+    .promo-card.dark { background: linear-gradient(125deg, #1f2937 0%, #0f172a 100%); }
+    .promo-card.teal { background: linear-gradient(125deg, #0d9488 0%, #115e59 100%); }
+
+    .promo-tag {
+      display: inline-block; background: #facc15; color: #111827;
+      font-weight: 900; font-size: 10.5px; padding: 3px 9px;
+      border-radius: 999px; margin-bottom: 6px;
+    }
+    .promo-title { font-size: 16px; font-weight: 900; line-height: 1.25; }
+    .promo-sub { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 2px 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 900; }
+    .section-note { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    /* Store Cards */
+    .store-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 13px; margin-bottom: 11px;
+      display: flex; gap: 12px; align-items: center;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .store-thumb {
+      width: 66px; height: 66px; border-radius: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 30px; flex-shrink: 0;
+    }
+    .store-body { flex: 1; min-width: 0; }
+    .store-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .store-name { font-size: 15px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rating-pill {
+      background: var(--amber-soft); color: var(--amber);
+      font-size: 11.5px; font-weight: 800; padding: 3px 7px; border-radius: 8px; white-space: nowrap;
+    }
+    .store-desc { font-size: 12px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .store-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .meta-tag {
+      font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; background: var(--surface-2); color: #374151;
+      border: 1px solid var(--border);
+    }
+    .meta-tag.green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .meta-tag.orange { background: var(--primary-soft); color: var(--primary-dark); border-color: transparent; }
+    .meta-tag.blue { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+
+    /* Store Detail & Products */
+    .store-banner {
+      background: linear-gradient(135deg, #111827 0%, #374151 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 16px;
+      margin-bottom: 12px; box-shadow: var(--shadow-md);
+    }
+
+    .product-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 13px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-sm);
+    }
+
+    .product-emoji {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--primary-soft); display: grid; place-items: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+
+    .price { font-weight: 900; color: var(--primary); font-size: 14.5px; margin-top: 4px; }
+    .old-price { color: var(--muted); text-decoration: line-through; font-size: 12px; font-weight: 600; margin-right: 6px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 14px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(255, 90, 0, 0.25); }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-soft-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 14px; margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-grid { display: grid; gap: 9px; margin-top: 10px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-label { font-size: 12px; font-weight: 800; color: #374151; margin-bottom: 4px; display: block; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 11px; padding: 10px 12px; font-size: 13.5px; color: var(--text); outline: none;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); background: #fff; }
+
+    /* Admin Subtabs */
+    .admin-tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; background: #e5e7eb; padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .admin-tab {
+      border: 0; background: transparent; border-radius: 10px;
+      padding: 8px 2px; font-size: 11px; font-weight: 800; color: #374151; cursor: pointer;
+    }
+    .admin-tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+
+    .admin-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .admin-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .inline-price {
+      width: 74px; border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 8px; font-weight: 800; text-align: center;
+    }
+
+    /* Cart & Orders */
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .qty-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 3px;
+    }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 0;
+      background: #fff; font-weight: 900; cursor: pointer;
+    }
+
+    .pay-pills { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .pay-pill {
+      border: 1.5px solid var(--border); background: var(--surface);
+      border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 800;
+      text-align: center; cursor: pointer;
+    }
+    .pay-pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+
+    .summary-row { display: flex; justify-content: space-between; margin: 7px 0; font-size: 13.5px; }
+    .summary-total { border-top: 1px dashed var(--border); padding-top: 11px; margin-top: 10px; font-size: 16px; font-weight: 900; }
+
+    .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .step {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 6px; text-align: center;
+      font-size: 11px; font-weight: 800; color: var(--muted);
+    }
+    .step.done { background: var(--green-soft); color: var(--green); border-color: transparent; }
+
+    /* Floating Cart & Nav */
+    .floating-cart {
+      position: fixed; bottom: 74px; left: 14px; right: 14px;
+      max-width: 692px; margin: 0 auto; z-index: 45;
+      background: #111827; color: #fff; border-radius: 16px;
+      padding: 12px 15px; display: none; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: var(--shadow-md); cursor: pointer;
+    }
+    .floating-cart.show { display: flex; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px 8px; gap: 4px;
+    }
+    .nav-btn {
+      border: 0; background: transparent; border-radius: 13px;
+      padding: 7px 4px; font-size: 12px; font-weight: 800;
+      color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55);
+      z-index: 70; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 720px; background: #fff;
+      border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 18px 16px 24px; max-height: 85vh; overflow-y: auto;
+    }
+
+    .area-option {
+      width: 100%; text-align: right; border: 1px solid var(--border);
+      background: var(--surface-2); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 8px; font-weight: 800;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .gps-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .gps-status {
+      font-size: 12.5px; font-weight: 800; line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .gps-status.ok { color: var(--green); }
+    .gps-status.blocked { color: var(--danger); }
+    .gps-status.warn { color: var(--amber); }
+    .geofence-lock {
+      background: var(--danger-soft); color: var(--danger);
+      border: 1px solid #fecdd3; border-radius: 14px;
+      padding: 12px 14px; font-size: 12.5px; font-weight: 800;
+      margin-bottom: 12px; display: none;
+    }
+    .geofence-lock.show { display: block; }
+    .loc-prompt-card {
+      background: #fff; border: 1.5px solid #fed7aa;
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; box-shadow: var(--shadow-sm);
+    }
+    .loc-prompt-card.ok { border-color: #bbf7d0; background: #f0fdf4; }
+    .loc-prompt-title { font-size: 13px; font-weight: 900; color: var(--text); }
+    .loc-prompt-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 700; }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #111827; color: #fff; padding: 10px 16px;
+      border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease;
+      z-index: 95; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-weight: 700; }
+    .hint-box {
+      background: var(--blue-soft); color: #1e3a8a;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <button type="button" class="address-btn" onclick="openAddressModal()">
+        <span>📍 <strong id="current-area">أبو حماد — وسط البلد</strong></span>
+        <span>▾</span>
+      </button>
+      <div class="header-badges">
+        <span class="sync-badge" id="sync-status" title="حالة الاتصال بالسحابة">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">محلي</span>
+        </span>
+        <button type="button" class="icon-pill dark" onclick="openAdminAccess()">⚙ المدير</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <span>🔎</span>
+      <input id="search-input" type="search" placeholder="ابحث عن مطعم، ماركت، صيدلية أو صنف..." oninput="renderStores()" />
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="geofence-banner" class="geofence-lock">
+      🚫 التطبيق متاح حالياً داخل نطاق <strong>مركز أبو حماد وجميع القرى التابعة له</strong> فقط. موقعك الحالي خارج النطاق المسموح، لذلك تم إيقاف الطلبات مؤقتاً.
+    </div>
+    <div id="customer-loc-card" class="loc-prompt-card">
+      <div>
+        <div id="cust-loc-title" class="loc-prompt-title">📍 تحديد موقعك الآن</div>
+        <div id="cust-loc-sub" class="loc-prompt-sub">اضغط لتحديد موقعك في مركز أبو حماد أو القرى وعرض المتاجر القريبة</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="autoLocateOnClick()">تحديد موقعي</button>
+    </div>
+    <!-- الرئيسية -->
+    <section id="tab-home" class="tab-section active">
+      <div class="cats-strip" id="cats-strip"></div>
+
+      <div class="promo-carousel">
+        <div class="promo-card red">
+          <div>
+            <span class="promo-tag">عرض اليوم</span>
+            <div class="promo-title">زنجر سوبريم + بطاطس</div>
+            <div class="promo-sub">توصيل سريع خلال 25 دقيقة</div>
+          </div>
+          <button type="button" class="btn btn-light" onclick="openFirstStoreByCat('food')">اطلب</button>
+        </div>
+        <div class="promo-card dark">
+          <div>
+            <span class="promo-tag">توفير</span>
+            <div class="promo-title">عروض المارت اليومية</div>
+            <div class="promo-sub">تجهيز فوري من فريق المنصة</div>
+          </div>
+          <button type="button" class="btn btn-light" onclick="openFirstStoreByCat('mart')">تسوق</button>
+        </div>
+        <div class="promo-card teal">
+          <div>
+            <span class="promo-tag">24 ساعة</span>
+            <div class="promo-title">صيدليات الشفاء والنور</div>
+            <div class="promo-sub">أدوية ومستلزمات طبية</div>
+          </div>
+          <button type="button" class="btn btn-light" onclick="openFirstStoreByCat('pharmacy')">اطلب</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>المتاجر القريبة منك</h2>
+        <span class="section-note" id="stores-count">0 متاجر</span>
+      </div>
+
+      <div id="stores-list"></div>
+    </section>
+
+    <!-- صفحة المتجر -->
+    <section id="tab-store" class="tab-section">
+      <div style="margin-bottom:10px;">
+        <button type="button" class="btn btn-light" onclick="openTab('home')">← رجوع للمتاجر</button>
+      </div>
+      <div class="store-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div id="store-title" style="font-size:19px;font-weight:900;">المتجر</div>
+            <div id="store-sub" style="font-size:12.5px;opacity:0.88;margin-top:4px;"></div>
+            <div id="store-loc-badge" style="font-size:12px;color:#fde047;margin-top:6px;font-weight:800;"></div>
+          </div>
+          <div id="store-emoji" style="font-size:38px;">🏪</div>
+        </div>
+      </div>
+      <div id="store-products"></div>
+    </section>
+
+    <!-- السلة -->
+    <section id="tab-cart" class="tab-section">
+      <div class="section-head">
+        <h2>سلة الطلبات</h2>
+        <button type="button" class="btn btn-soft-danger" onclick="clearCart()">تفريغ السلة</button>
+      </div>
+
+      <div class="card">
+        <div id="cart-items"></div>
+      </div>
+
+      <div class="card" id="payment-card" style="display:none;">
+        <div style="font-weight:900;font-size:14px;">بيانات العميل وطريقة الدفع</div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-row-2">
+            <input id="cust-name" class="input" placeholder="اسم العميل" />
+            <input id="cust-phone" class="input" inputmode="tel" placeholder="رقم الموبايل" />
+          </div>
+          <input id="cust-address" class="input" placeholder="العنوان بالتفصيل (الشارع / علامة مميزة)" />
+        </div>
+
+        <div class="pay-pills">
+          <button type="button" class="pay-pill active" data-pay="نقدي (كاش)" onclick="selectPay(this)">💵 نقدي (كاش عند الاستلام)</button>
+        </div>
+        <div id="pay-note-box" class="hint-box" style="margin-top:10px;display:none;"></div>
+
+        <div style="margin-top:14px;">
+          <div class="summary-row">
+            <span>إجمالي المنتجات</span>
+            <span id="subtotal-val">0 ج.م</span>
+          </div>
+          <div class="summary-row">
+            <span>رسوم التوصيل (<span id="cart-area-name"></span>)</span>
+            <span id="delivery-val">0 ج.م</span>
+          </div>
+          <div class="summary-row">
+            <span>الضريبة (<span id="tax-rate-label">0%</span>)</span>
+            <span id="tax-val">0 ج.م</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>الإجمالي المطلوب</span>
+            <span id="total-val">0 ج.م</span>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:13px;" onclick="checkoutOrder()">
+            إرسال الطلب أونلاين
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- طلباتي -->
+    <section id="tab-orders" class="tab-section">
+      <div class="section-head">
+        <h2>الطلبات المباشرة</h2>
+        <span class="section-note" id="orders-mode-note">تحديث فوري</span>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- لوحة المدير -->
+    <section id="tab-admin" class="tab-section">
+      <div class="section-head">
+        <h2>🛠 لوحة تحكم المدير</h2>
+        <button type="button" class="btn btn-sm btn-soft-danger" onclick="lockAdmin()">قفل الخروج</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-apanel="products" onclick="switchAdminPanel('products', this)">المنتجات</button>
+        <button type="button" class="admin-tab" data-apanel="stores" onclick="switchAdminPanel('stores', this)">المطاعم</button>
+        <button type="button" class="admin-tab" data-apanel="cats" onclick="switchAdminPanel('cats', this)">البنود</button>
+        <button type="button" class="admin-tab" data-apanel="delivery" onclick="switchAdminPanel('delivery', this)">الدليفري</button>
+        <button type="button" class="admin-tab" data-apanel="online" onclick="switchAdminPanel('online', this)">☁️ أونلاين</button>
+      </div>
+
+      <!-- 1. المنتجات والأسعار -->
+      <div id="apanel-products" class="admin-panel active">
+        <div class="card">
+          <strong style="font-size:15px;">➕ إضافة منتج جديد (ينشر فوراً للعملاء)</strong>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">اختر المطعم / المتجر</label>
+              <select id="adm-prod-store" class="select"></select>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">اسم المنتج</label>
+                <input id="adm-prod-name" class="input" placeholder="مثال: بيتزا مارجريتا" />
+              </div>
+              <div>
+                <label class="field-label">أيقونة (إيموجي)</label>
+                <input id="adm-prod-emoji" class="input" value="🍽️" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">سعر المطعم / التكلفة (ج.م)</label>
+                <input id="adm-prod-cost" type="number" class="input" placeholder="20" oninput="syncMarkupPreview()" />
+              </div>
+              <div>
+                <label class="field-label">سعر البيع للعميل (ج.م)</label>
+                <input id="adm-prod-price" type="number" class="input" placeholder="22" oninput="syncMarkupPreview()" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">سعر قبل الخصم (اختياري)</label>
+                <input id="adm-prod-old" type="number" class="input" placeholder="140" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <div id="adm-markup-preview" style="width:100%;padding:9px 11px;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:800;">
+                  ربح الفارق: 0 ج.م
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="adminAddProduct()">حفظ ونشر المنتج أونلاين</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:15px;">💲 تعديل الأسعار والمنتجات</strong>
+            <select id="adm-filter-store" class="select" style="width:auto;padding:6px 10px;" onchange="renderAdminProducts()"></select>
+          </div>
+          <div id="adm-products-list"></div>
+        </div>
+      </div>
+
+      <!-- 2. المطاعم والمتاجر والموقع القريب -->
+      <div id="apanel-stores" class="admin-panel">
+        <div class="card">
+          <strong style="font-size:15px;">🏪 إضافة مطعم أو متجر جديد</strong>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">اسم المطعم / المتجر</label>
+                <input id="adm-store-name" class="input" placeholder="مثال: كشري التحرير" />
+              </div>
+              <div>
+                <label class="field-label">البند / القسم</label>
+                <select id="adm-store-cat" class="select"></select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">الموقع القريب من المطعم</label>
+                <input id="adm-store-loc" class="input" placeholder="بجوار محطة أبو حماد — 1.2 كم" />
+              </div>
+              <div>
+                <label class="field-label">مدة التوصيل</label>
+                <input id="adm-store-eta" class="input" placeholder="20-30 دقيقة" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">وصف مختصر</label>
+                <input id="adm-store-desc" class="input" placeholder="كشري وطواجن ساخنة" />
+              </div>
+              <div>
+                <label class="field-label">أيقونة المتجر</label>
+                <input id="adm-store-emoji" class="input" value="🍲" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="adminAddStore()">إضافة ونشر المطعم</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">📍 إدارة المطاعم والمواقع القريبة</strong>
+          <div id="adm-stores-list" style="margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <strong style="font-size:15px;">🔐 أكواد دخول بوابة المطاعم / الصيدليات / الماركت</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">كل شريك يدخل بكوده السري الخاص فقط ولا يستطيع رؤية أو فتح متجر غيره.</div>
+          <div id="adm-partner-creds-list" style="margin-top:8px;"></div>
+        </div>
+
+      </div>
+
+      <!-- 3. البنود والأقسام -->
+      <div id="apanel-cats" class="admin-panel">
+        <div class="card">
+          <strong style="font-size:15px;">🏷️ إضافة بند / قسم رئيسي جديد</strong>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">اسم البند</label>
+                <input id="adm-cat-name" class="input" placeholder="مثال: حلويات ومخبوزات" />
+              </div>
+              <div>
+                <label class="field-label">الأيقونة</label>
+                <input id="adm-cat-emoji" class="input" value="🍰" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="adminAddCategory()">إضافة البند</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">📋 البنود الحالية</strong>
+          <div id="adm-cats-list" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- 4. الدليفري والمناطق -->
+      <div id="apanel-delivery" class="admin-panel">
+        <div class="card">
+          <strong style="font-size:15px;">🏘️ أسعار توصيل قرى مركز أبو حماد (تعديل فوري)</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">عدّل سعر التوصيل لأي قرية أو أضف قرية جديدة داخل نطاق مركز أبو حماد.</div>
+          <div id="adm-villages-fees-list" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">📍 إضافة منطقة توصيل وسعر الدليفري</strong>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">اسم المنطقة / القرية</label>
+                <input id="adm-area-name" class="input" placeholder="مثال: خلوة أبو مسلم" />
+              </div>
+              <div>
+                <label class="field-label">سعر الدليفري (ج.م)</label>
+                <input id="adm-area-fee" type="number" class="input" placeholder="25" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">أقرب نقطة / معلم للمنطقة</label>
+              <input id="adm-area-landmark" class="input" placeholder="قريب من الطريق الرئيسي" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="adminAddArea()">حفظ المنطقة وسعر التوصيل</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">🛵 أسعار الدليفري والمناطق المتاحة</strong>
+          <div id="adm-areas-list" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card" id="driver-cycle-summary-card">
+          <strong style="font-size:15px;">📊 ملخص الدخل (12% دليفري + فارق أسعار المنتجات)</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">متابعة فورية لنسبتك من شغل الدليفري (12%) وأرباح فارق الأسعار من المطاعم</div>
+          <div id="drivers-cycle-summary" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">🏍️ إضافة مندوب دليفري جديد</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">أضف اسم المندوب ورقمه، ويمكنك إيقاف الأوردرات عنه يدوياً أو تلقائياً عند 5 أوردرات وتشغيله فور الدفع</div>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">اسم المندوب</label>
+                <input id="adm-driver-name" class="input" placeholder="مثال: أحمد عادل" />
+              </div>
+              <div>
+                <label class="field-label">رقم الموبايل</label>
+                <input id="adm-driver-phone" class="input" inputmode="tel" placeholder="010xxxxxxxx" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label">رقم فودافون كاش (اختياري)</label>
+                <input id="adm-driver-vf" class="input" inputmode="tel" placeholder="010xxxxxxxx" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <label class="field-label" style="width:100%;display:flex;align-items:center;gap:7px;margin:0;padding:10px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;cursor:pointer;">
+                  <input id="adm-driver-has-vf" type="checkbox" />
+                  <span>معاه فودافون كاش</span>
+                </label>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="adminAddDriver()">+ إضافة المندوب للتشغيل</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:15px;">📋 قائمة المناديب (إيقاف / تشغيل / تصفية الحساب)</strong>
+            <span class="section-note" id="adm-drivers-count">0 مناديب</span>
+          </div>
+          <div id="adm-drivers-list"></div>
+        </div>
+      </div>
+
+      <!-- 5. الربط الأونلاين السحابي (Firebase) -->
+      <div id="apanel-online" class="admin-panel">
+        <div class="card">
+          <strong style="font-size:15px;">☁️ تشغيل المزامنة الفورية أونلاين (Firebase)</strong>
+          <div class="hint-box" style="margin-top:8px;">
+            بمجرد لصق رابط قاعدة بيانات <strong>Firebase Realtime Database</strong> هنا (ينتهي بـ <code>firebaseio.com</code> أو <code>firebasedatabase.app</code>):
+            <br>• أي تعديل تعمله في الأسعار أو المنتجات أو المطاعم بيظهر عند <strong>كل العملاء في نفس اللحظة</strong> بدون تحديث الصفحة.
+            <br>• طلبات العملاء بتوصلك هنا في تبويب <strong>طلباتي</strong> لحظة بلحظة وتقدر تغير حالة الطلب (تم الاستلام → في الطريق → تم التوصيل).
+          </div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div>
+              <label class="field-label">رابط Firebase Realtime Database URL</label>
+              <input id="fb-db-url" class="input" dir="ltr" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <div>
+              <label class="field-label">رقم واتساب استقبال الطلبات (اختياري)</label>
+              <input id="adm-whatsapp-num" class="input" dir="ltr" placeholder="2010xxxxxxxxx" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-green" style="flex:1;" onclick="saveCloudConfig()">حفظ والاتصال أونلاين</button>
+              <button type="button" class="btn btn-dark" onclick="pushCurrentDataToCloud()">رفع البيانات الحالية للسحابة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:15px;">🔐 تغيير كلمة مرور حساب المدير (Firebase Auth)</strong>
+          <div class="form-row-2" style="margin-top:8px;">
+            <input id="new-admin-pin" class="input" placeholder="كلمة المرور الجديدة (6 أحرف+)" />
+            <button type="button" class="btn btn-light" onclick="changeAdminPin()">تحديث الرمز</button>
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <button type="button" class="btn btn-soft-danger" onclick="resetDemoData()">إعادة ضبط البيانات الافتراضية</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- شريط سلة عائم -->
+  <div id="floating-cart" class="floating-cart" onclick="openTab('cart')">
+    <div>
+      <div style="font-size:12px;opacity:0.85;">عرض السلة • <span id="float-count">0</span> أصناف</div>
+      <div style="font-size:15px;font-weight:900;" id="float-total">0 ج.م</div>
+    </div>
+    <span class="btn btn-primary" style="padding:8px 13px;">إتمام الطلب ←</span>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="home">
+      <span>🏠</span>
+      <span>الرئيسية</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="cart">
+      <span>🛒</span>
+      <span>السلة (<span id="cart-count">0</span>)</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="orders">
+      <span>📦</span>
+      <span>الطلبات</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="admin" onclick="openAdminAccess()">
+      <span>⚙️</span>
+      <span>المدير</span>
+    </button>
+  </nav>
+
+  <!-- نافذة اختيار المنطقة -->
+  <div id="address-modal" class="modal-backdrop" onclick="if(event.target===this)closeAddressModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:16px;">اختر منطقة التوصيل</strong>
+        <button type="button" class="btn btn-light" onclick="closeAddressModal()">إغلاق</button>
+      </div>
+      <div class="gps-box">
+        <div id="gps-status-text" class="gps-status warn">🛰️ لم يتم فحص موقع GPS بعد — النطاق المسموح: مركز أبو حماد وجميع القرى</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="checkServiceGeofence(true)">📡 تحديد موقعي بـ GPS</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="simulateNasrCityTest()">اختبار داخل أبو حماد</button>
+        </div>
+      </div>
+      <div id="modal-areas-list"></div>
+    </div>
+  </div>
+
+  <!-- نافذة دخول المدير -->
+  <div id="admin-login-modal" class="modal-backdrop" onclick="if(event.target===this)closeAdminLogin()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:16px;">🔐 دخول لوحة المدير</strong>
+        <button type="button" class="btn btn-light" onclick="closeAdminLogin()">إغلاق</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+        سجّل دخول المدير بحساب <strong>Firebase Authentication</strong> (إيميل وباسورد) دون تخزين كلمة المرور داخل الكود.
+      </p>
+      <div class="form-grid" style="margin-top:0;">
+        <input id="admin-email-input" type="email" class="input" dir="ltr" placeholder="admin@example.com" />
+        <input id="admin-pin-input" type="password" class="input" dir="ltr" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="verifyAdminPin()">
+        دخول المدير (Firebase Auth)
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة تحديد موقع العميل -->
+  <div id="customer-loc-modal" class="modal-backdrop" onclick="if(event.target===this)closeCustomerLocationModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:16px;">📍 تحديد موقع العميل</strong>
+        <button type="button" class="btn btn-light" onclick="closeCustomerLocationModal()">إغلاق</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+        اختر قريتك أو منطقتك في مركز أبو حماد أو فعّل GPS لتأكيد موقعك تلقائياً.
+      </p>
+      <div class="gps-box">
+        <div id="cust-modal-gps-status" class="gps-status warn">🛰️ لم يتم تحديد موقع GPS بعد</div>
+        <button type="button" class="btn btn-dark" style="width:100%;" onclick="checkServiceGeofence(true)">📡 تحديد موقعي تلقائياً بـ GPS</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:8px;">أو اختر منطقة/قرية داخل مركز أبو حماد:</div>
+      <div id="nasr-districts-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "fi_al_injaz_app_v3";
+    const CLOUD_CFG_KEY = "fi_al_injaz_cloud_cfg";
+
+    const FIREBASE_WEB_API_KEY = "AIzaSyDOSCGzBttbw1B1gTaCgX1Wo-vhy3OwEZY";
+    const AUTH_STORAGE_KEY = "fi_al_injaz_auth_v1";
+
+    const ABU_HAMMAD_VILLAGES = [
+      { id: "center", name: "أبو حماد — وسط البلد", fee: 15, lat: 30.5336, lng: 31.6756 },
+      { id: "eleim", name: "قرية عليم", fee: 40, lat: 30.5210, lng: 31.6520 },
+      { id: "saft", name: "صفط الحنة", fee: 25, lat: 30.5480, lng: 31.6300 },
+      { id: "omreit", name: "عمريط", fee: 30, lat: 30.5100, lng: 31.6900 },
+      { id: "khalwa", name: "خلوة أبو مسلم", fee: 25, lat: 30.5620, lng: 31.6620 },
+      { id: "abu_bari", name: "أبو برئ", fee: 30, lat: 30.5020, lng: 31.6380 },
+      { id: "muharram", name: "المحرّم", fee: 25, lat: 30.5450, lng: 31.6950 },
+      { id: "kafra_abu_hammad", name: "كفر أبو حماد", fee: 20, lat: 30.5400, lng: 31.6700 },
+      { id: "tawwab", name: "التواب", fee: 30, lat: 30.5550, lng: 31.6450 },
+      { id: "manshiat_abbas", name: "منشأة العباسة", fee: 35, lat: 30.5750, lng: 31.6850 },
+      { id: "bahr_el_baqar", name: "بحر البقر / القرى الشرقية", fee: 45, lat: 30.4950, lng: 31.7150 },
+      { id: "other_villages", name: "باقي قرى مركز أبو حماد", fee: 35, lat: 30.5336, lng: 31.6756 }
+    ];
+
+    const GEOFENCE_CFG = {
+      zoneName: "مركز أبو حماد وجميع القرى",
+      centerLat: 30.5336,
+      centerLng: 31.6756,
+      radiusKm: 18.0,
+      allowed: true,
+      checked: false,
+      selectedDistrict: "",
+      lastDistanceKm: null,
+      lastError: ""
+    };
+
+    const DEFAULT_DATA = {
+      whatsapp: "",
+      categories: [
+        { id: "mart", name: "ماركت", emoji: "🛒" },
+        { id: "food", name: "مطاعم", emoji: "🍔" },
+        { id: "pharmacy", name: "صيدليات", emoji: "💊" },
+        { id: "hyper", name: "هايبر", emoji: "🏬" }
+      ],
+      areas: ABU_HAMMAD_VILLAGES.map((v, idx) => ({
+        id: "a_" + v.id,
+        name: v.name,
+        fee: v.fee,
+        landmark: idx === 0 ? "ميدان المحطة والشارع الرئيسي" : "نطاق مركز أبو حماد"
+      })),
+      driverQueueIndex: 0,
+      drivers: [
+        {
+          id: "d1",
+          name: "كابتن محمود السيد",
+          phone: "01000000011",
+          vodafonePhone: "01000000011",
+          hasVodafoneCash: true,
+          active: true,
+          cycleOrders: 0,
+          cycleWork: 0,
+          cycleTax: 0,
+          arrears: 0,
+          lifetimeOrders: 0,
+          lifetimeWork: 0,
+          lockedForSettlement: false,
+          lastSettlement: null
+        },
+        {
+          id: "d2",
+          name: "كابتن إسلام حسن",
+          phone: "01000000022",
+          vodafonePhone: "",
+          hasVodafoneCash: false,
+          active: true,
+          cycleOrders: 0,
+          cycleWork: 0,
+          cycleTax: 0,
+          arrears: 0,
+          lifetimeOrders: 0,
+          lifetimeWork: 0,
+          lockedForSettlement: false,
+          lastSettlement: null
+        }
+      ],
+      stores: [
+        {
+          key: "mart",
+          cat: "mart",
+          emoji: "🛒",
+          name: "في الإنجاز مارت",
+          desc: "فريش ومضمون • تجهيز فوري من فريق المنصة",
+          location: "شارع بورسعيد — أبو حماد (0.8 كم)",
+          rating: "4.9",
+          eta: "10-15 دقيقة",
+          products: [
+            { id: "m1", emoji: "🥛", name: "لبن كامل الدسم 1 لتر", price: 42, oldPrice: 48 },
+            { id: "m2", emoji: "🥚", name: "بيض بلدي 30 بيضة", price: 165, oldPrice: 180 },
+            { id: "m3", emoji: "🫙", name: "زيت خليط 1 لتر", price: 85, oldPrice: 95 }
+          ]
+        },
+        {
+          key: "grill",
+          cat: "food",
+          emoji: "🍔",
+          name: "مطاعم المشويات والكريب",
+          desc: "وجبات ساخنة، زنجر، كريب ومشاوي",
+          location: "بجوار موقف أبو حماد — 1.1 كم",
+          rating: "4.8",
+          eta: "25-40 دقيقة",
+          products: [
+            { id: "g1", emoji: "🍗", name: "وجبة زنجر سوبريم", price: 185, oldPrice: 215 },
+            { id: "g2", emoji: "🌯", name: "كريب شاورما فراخ", price: 120, oldPrice: 135 },
+            { id: "g3", emoji: "🍖", name: "وجبة عيلة مشويات", price: 540, oldPrice: 600 }
+          ]
+        },
+        {
+          key: "pharmacy",
+          cat: "pharmacy",
+          emoji: "💊",
+          name: "صيدليات الشفاء والنور",
+          desc: "أدوية، فيتامينات ومستلزمات طبية",
+          location: "أمام المستشفى العام — 0.6 كم",
+          rating: "4.9",
+          eta: "15-25 دقيقة",
+          products: [
+            { id: "p1", emoji: "💊", name: "مسكن ومضاد حرارة", price: 45, oldPrice: 0 },
+            { id: "p2", emoji: "🧪", name: "فيتامين سي فوار", price: 65, oldPrice: 75 },
+            { id: "p3", emoji: "🧴", name: "معقم يدين 250 مل", price: 55, oldPrice: 65 }
+          ]
+        },
+        {
+          key: "hyper",
+          cat: "hyper",
+          emoji: "🏬",
+          name: "هايبر أبو حماد",
+          desc: "عروض الجملة والمنظفات والمنزلية",
+          location: "طريق الزقازيق — أبو حماد (1.5 كم)",
+          rating: "4.6",
+          eta: "25-35 دقيقة",
+          products: [
+            { id: "h1", emoji: "🌾", name: "أرز مصري 5 كجم", price: 155, oldPrice: 170 },
+            { id: "h2", emoji: "🍝", name: "مكرونة 1 كجم", price: 32, oldPrice: 36 },
+            { id: "h3", emoji: "🧼", name: "مسحوق غسيل 2.5 كجم", price: 190, oldPrice: 210 }
+          ]
+        }
+      ],
+      orders: [
+        {
+          id: "ORD-1024",
+          customer: "عميل تجريبي",
+          phone: "01000000000",
+          address: "وسط البلد",
+          area: "أبو حماد — وسط البلد",
+          itemsText: "وجبة زنجر سوبريم × 1",
+          total: 200,
+          payment: "نقدي (كاش)",
+          stage: 3
+        }
+      ]
+    };
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function loadCloudConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParamDb = params.get("db");
+      if (urlParamDb) {
+        const clean = urlParamDb.replace(/\/+$/, "");
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ dbUrl: clean }));
+        return { dbUrl: clean };
+      }
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { dbUrl: "https://bvuu-6931b-default-rtdb.firebaseio.com" };
+    }
+
+    let appData = loadAppData();
+    let cloudCfg = loadCloudConfig();
+    let cloudPollTimer = null;
+    let lastCloudHash = "";
+
+    function loadAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    let authSession = loadAuthSession();
+
+    const state = {
+      cat: "all",
+      areaId: appData.areas[0].id,
+      activeStoreKey: null,
+      payment: "نقدي (كاش)",
+      adminUnlocked: Boolean(authSession && authSession.idToken && authSession.expiresAt > Date.now()),
+      cart: []
+    };
+
+    function setSyncUI(isLive, labelText) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-label");
+      if (isLive) dot.classList.add("live");
+      else dot.classList.remove("live");
+      label.textContent = labelText;
+    }
+
+    /* ================= FIREBASE REALTIME REST SYNC ================= */
+    async function saveAppData(pushCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+
+      if (pushCloud && cloudCfg.dbUrl) {
+        try {
+          setSyncUI(true, "جاري النشر...");
+          const token = await getValidIdToken();
+          const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+          const res = await fetch(`${cloudCfg.dbUrl}/fi_al_injaz_store.json${authParam}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(appData)
+          });
+          if (res.ok) {
+            lastCloudHash = JSON.stringify(appData);
+            setSyncUI(true, "أونلاين مباشر");
+          } else {
+            setSyncUI(false, "خطأ ربط");
+          }
+        } catch (err) {
+          setSyncUI(false, "غير متصل");
+        }
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!cloudCfg.dbUrl) return;
+      try {
+        const token = await getValidIdToken();
+        const authQ = token ? `&auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${cloudCfg.dbUrl}/fi_al_injaz_store.json?t=${Date.now()}${authQ}`);
+        if (!res.ok) {
+          setSyncUI(false, "خطأ ربط");
+          return;
+        }
+        const remote = await res.json();
+        setSyncUI(true, "أونلاين مباشر");
+        if (!remote) return;
+
+        const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), remote);
+        if (remote.orders && typeof remote.orders === "object" && !Array.isArray(remote.orders)) {
+          merged.orders = Object.values(remote.orders).sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
+        }
+
+        const incomingHash = JSON.stringify(merged);
+        if (incomingHash !== lastCloudHash) {
+          lastCloudHash = incomingHash;
+          appData = merged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          refreshAllViewsAfterSync();
+        }
+      } catch (e) {
+        setSyncUI(false, "غير متصل");
+      }
+    }
+
+    function startCloudSyncLoop() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!cloudCfg.dbUrl) {
+        setSyncUI(false, "محلي");
+        return;
+      }
+      pullFromCloud();
+      cloudPollTimer = setInterval(pullFromCloud, 3500);
+    }
+
+    function refreshAllViewsAfterSync() {
+      if (!appData.areas.some((a) => a.id === state.areaId) && appData.areas.length) {
+        state.areaId = appData.areas[0].id;
+      }
+      document.getElementById("current-area").textContent = getSelectedArea().name;
+      renderCategories();
+      renderStores();
+      if (state.activeStoreKey && document.getElementById("tab-store").classList.contains("active")) {
+        openStore(state.activeStoreKey, false);
+      }
+      renderCart();
+      updateFloatingCart();
+      renderOrders();
+      if (state.adminUnlocked && document.getElementById("tab-admin").classList.contains("active")) {
+        refreshAdminUI();
+      }
+    }
+
+    async function saveCloudConfig() {
+      const url = (document.getElementById("fb-db-url").value || "").trim().replace(/\/+$/, "");
+      const wa = (document.getElementById("adm-whatsapp-num").value || "").trim();
+      appData.whatsapp = wa;
+
+      if (!url) {
+        cloudCfg.dbUrl = "";
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+        await saveAppData(false);
+        startCloudSyncLoop();
+        showToast("تم الحفظ في الوضع المحلي");
+        return;
+      }
+
+      if (!url.startsWith("https://")) {
+        showToast("رابط Firebase يجب أن يبدأ بـ https://");
+        return;
+      }
+
+      cloudCfg.dbUrl = url;
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      await pullFromCloud();
+      await saveAppData(true);
+      startCloudSyncLoop();
+      showToast("تم الاتصال بـ Firebase أونلاين بنجاح!");
+    }
+
+    async function pushCurrentDataToCloud() {
+      if (!cloudCfg.dbUrl) {
+        showToast("أدخل رابط Firebase أولاً");
+        return;
+      }
+      await saveAppData(true);
+      showToast("تم رفع كل المنتجات والأسعار للسحابة");
+    }
+
+    /* ================= GENERAL UI ================= */
+    function getSelectedArea() {
+      return appData.areas.find((a) => a.id === state.areaId) || appData.areas[0] || { name: "أبو حماد", fee: 15, landmark: "" };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    /* Admin Auth (Firebase Email/Password REST) */
+    async function refreshIdTokenIfNeeded() {
+      if (!authSession || !authSession.refreshToken) return null;
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token: authSession.refreshToken
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        authSession = {
+          email: authSession.email,
+          idToken: data.id_token,
+          refreshToken: data.refresh_token,
+          expiresAt: Date.now() + (Number(data.expires_in || 3600) - 60) * 1000
+        };
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession));
+        return authSession.idToken;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function getValidIdToken() {
+      if (!authSession || !authSession.idToken) return null;
+      if (authSession.expiresAt && authSession.expiresAt > Date.now()) {
+        return authSession.idToken;
+      }
+      return await refreshIdTokenIfNeeded();
+    }
+
+    function openAdminAccess() {
+      if (state.adminUnlocked && authSession && authSession.idToken) {
+        openTab("admin");
+        return;
+      }
+      const emailEl = document.getElementById("admin-email-input");
+      if (emailEl && authSession && authSession.email) emailEl.value = authSession.email;
+      document.getElementById("admin-pin-input").value = "";
+      document.getElementById("admin-login-modal").classList.add("open");
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("admin-login-modal").classList.remove("open");
+    }
+
+    async function verifyAdminPin() {
+      const email = (document.getElementById("admin-email-input").value || "").trim();
+      const password = (document.getElementById("admin-pin-input").value || "").trim();
+      if (!email || !password) {
+        showToast("أدخل البريد الإلكتروني وكلمة المرور");
+        return;
+      }
+      try {
+        showToast("جاري التحقق من الحساب...");
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          showToast("بيانات الدخول غير صحيحة أو Auth غير مفعّل");
+          return;
+        }
+        authSession = {
+          email: data.email,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (Number(data.expiresIn || 3600) - 60) * 1000
+        };
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession));
+        state.adminUnlocked = true;
+        closeAdminLogin();
+        openTab("admin");
+        showToast("تم تسجيل دخول المدير بنجاح");
+      } catch (e) {
+        showToast("تعذر الاتصال بخدمة التحقق");
+      }
+    }
+
+    function lockAdmin() {
+      state.adminUnlocked = false;
+      authSession = null;
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      openTab("home");
+      showToast("تم تسجيل الخروج وقفل لوحة المدير");
+    }
+
+    async function changeAdminPin() {
+      const newPin = (document.getElementById("new-admin-pin").value || "").trim();
+      const token = await getValidIdToken();
+      if (!token) {
+        showToast("سجّل دخول المدير أولاً");
+        return;
+      }
+      if (newPin.length < 6) {
+        showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+        return;
+      }
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: token, password: newPin, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          showToast("تعذر تحديث كلمة المرور");
+          return;
+        }
+        authSession.idToken = data.idToken;
+        if (data.refreshToken) authSession.refreshToken = data.refreshToken;
+        authSession.expiresAt = Date.now() + (Number(data.expiresIn || 3600) - 60) * 1000;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession));
+        document.getElementById("new-admin-pin").value = "";
+        showToast("تم تحديث كلمة مرور حساب المدير في Firebase");
+      } catch (e) {
+        showToast("حدث خطأ أثناء التحديث");
+      }
+    }
+
+    function switchAdminPanel(panelKey, btn) {
+      document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".admin-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("apanel-" + panelKey).classList.add("active");
+      refreshAdminUI();
+    }
+
+    /* Address Modal */
+    function openAddressModal() {
+      const list = document.getElementById("modal-areas-list");
+      list.innerHTML = appData.areas.map((a) => `
+        <button type="button" class="area-option" onclick="setArea('${a.id}')">
+          <div>
+            <div>${a.name}</div>
+            <div style="font-size:11.5px;color:var(--muted);font-weight:600;">📍 ${a.landmark || "توصيل مباشر"}</div>
+          </div>
+          <span class="meta-tag orange">${a.fee} ج.م</span>
+        </button>
+      `).join("");
+      document.getElementById("address-modal").classList.add("open");
+    }
+
+    function closeAddressModal() {
+      document.getElementById("address-modal").classList.remove("open");
+    }
+
+    function setArea(areaId) {
+      state.areaId = areaId;
+      const area = getSelectedArea();
+      document.getElementById("current-area").textContent = area.name;
+      closeAddressModal();
+      renderCart();
+      updateFloatingCart();
+      showToast("تم تحديث منطقة التوصيل");
+    }
+
+    function selectPay(btn) {
+      document.querySelectorAll(".pay-pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.payment = "نقدي (كاش)";
+      const box = document.getElementById("pay-note-box");
+      if (box) box.style.display = "none";
+    }
+
+    function openTab(tabName) {
+      if (tabName === "admin" && !state.adminUnlocked) {
+        openAdminAccess();
+        return;
+      }
+
+      document.querySelectorAll(".tab-section").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+
+      const target = document.getElementById("tab-" + tabName);
+      if (target) target.classList.add("active");
+
+      const navKey = tabName === "store" ? "home" : tabName;
+      const activeNav = document.querySelector(`.nav-btn[data-tab="${navKey}"]`);
+      if (activeNav) activeNav.classList.add("active");
+
+      if (tabName === "cart") renderCart();
+      if (tabName === "orders") renderOrders();
+      if (tabName === "admin") refreshAdminUI();
+      updateFloatingCart();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* Categories & Stores */
+    function renderCategories() {
+      const strip = document.getElementById("cats-strip");
+      const allBtn = `<button type="button" class="cat-chip ${state.cat === "all" ? "active" : ""}" onclick="selectCat('all')">الكل</button>`;
+      const items = appData.categories.map((c) => `
+        <button type="button" class="cat-chip ${state.cat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">
+          ${c.emoji} ${c.name}
+        </button>
+      `).join("");
+      strip.innerHTML = allBtn + items;
+    }
+
+    function selectCat(catId) {
+      state.cat = catId;
+      renderCategories();
+      renderStores();
+    }
+
+    function renderStores() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const filtered = appData.stores.filter((s) => {
+        const matchCat = state.cat === "all" || s.cat === state.cat;
+        const matchProduct = (s.products || []).some((p) => p.name.toLowerCase().includes(q));
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || (s.location || "").toLowerCase().includes(q) || matchProduct;
+        return matchCat && matchQ;
+      });
+
+      document.getElementById("stores-count").textContent = filtered.length + " متاجر";
+      const list = document.getElementById("stores-list");
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="card empty-state">لا توجد متاجر مطابقة للبحث.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map((s) => `
+        <div class="store-card" onclick="openStore('${s.key}')">
+          <div class="store-thumb">${s.emoji}</div>
+          <div class="store-body">
+            <div class="store-top">
+              <div class="store-name">${s.name}</div>
+              <span class="rating-pill">★ ${s.rating}</span>
+            </div>
+            <div class="store-desc">${s.desc}</div>
+            <div class="store-meta">
+              <span class="meta-tag green">⏱ ${s.eta}</span>
+              <span class="meta-tag blue">📍 ${s.location || "مركز أبو حماد"}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openFirstStoreByCat(catId) {
+      const found = appData.stores.find((s) => s.cat === catId) || appData.stores[0];
+      if (found) openStore(found.key);
+    }
+
+    function openStore(key, switchTab = true) {
+      const store = appData.stores.find((s) => s.key === key);
+      if (!store) return;
+      state.activeStoreKey = key;
+
+      document.getElementById("store-title").textContent = store.name;
+      document.getElementById("store-sub").textContent = `${store.desc} • ★ ${store.rating} • ${store.eta}`;
+      document.getElementById("store-loc-badge").textContent = `📍 الموقع القريب: ${store.location || "مركز أبو حماد"}`;
+      document.getElementById("store-emoji").textContent = store.emoji;
+
+      const prodContainer = document.getElementById("store-products");
+      const prods = store.products || [];
+      if (!prods.length) {
+        prodContainer.innerHTML = '<div class="card empty-state">لا توجد منتجات مضافة لهذا المتجر بعد.</div>';
+      } else {
+        prodContainer.innerHTML = prods.map((p) => `
+          <div class="product-card">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="product-emoji">${p.emoji || "🍽️"}</div>
+              <div>
+                <div style="font-weight:900;font-size:14px;">${p.name}</div>
+                <div class="price">
+                  ${p.price} ج.م
+                  ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ج.م</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addToCart('${p.id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">
+              + أضف
+            </button>
+          </div>
+        `).join("");
+      }
+
+      if (switchTab) openTab("store");
+    }
+
+    /* Cart & Orders */
+    function getProductCost(prodId, fallbackPrice) {
+      const priceNum = Number(fallbackPrice) || 0;
+      for (const s of (appData.stores || [])) {
+        const p = (s.products || []).find((x) => x.id === prodId);
+        if (p) {
+          if (typeof p.costPrice === "number" && p.costPrice >= 0) return p.costPrice;
+          return priceNum;
+        }
+      }
+      return priceNum;
+    }
+
+    function addToCart(id, name, price) {
+      const costPrice = getProductCost(id, price);
+      const found = state.cart.find((i) => i.id === id);
+      if (found) {
+        found.qty += 1;
+        found.price = price;
+        found.costPrice = costPrice;
+      } else {
+        state.cart.push({ id, name, price, costPrice, qty: 1 });
+      }
+      updateBadges();
+      showToast("تمت الإضافة إلى السلة");
+    }
+
+    function changeQty(id, delta) {
+      const item = state.cart.find((i) => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter((i) => i.id !== id);
+      updateBadges();
+      renderCart();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      updateBadges();
+      renderCart();
+      showToast("تم تفريغ السلة");
+    }
+
+    function updateBadges() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cart-count").textContent = count;
+      updateFloatingCart();
+    }
+
+    function calculateOrderTax(subtotal) {
+      const amount = Number(subtotal) || 0;
+      if (amount > 1000) {
+        return { ratePercent: 8, taxAmount: Math.round(amount * 0.08) };
+      }
+      if (amount >= 500) {
+        return { ratePercent: 8, taxAmount: Math.round(amount * 0.08) };
+      }
+      return { ratePercent: 5, taxAmount: Math.round(amount * 0.05) };
+    }
+
+    function updateFloatingCart() {
+      const bar = document.getElementById("floating-cart");
+      const cartActive = document.getElementById("tab-cart").classList.contains("active");
+      const adminActive = document.getElementById("tab-admin").classList.contains("active");
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const area = getSelectedArea();
+
+      if (!count || cartActive || adminActive) {
+        bar.classList.remove("show");
+        return;
+      }
+
+      const taxInfo = calculateOrderTax(subtotal);
+      document.getElementById("float-count").textContent = count;
+      document.getElementById("float-total").textContent = (subtotal + area.fee + taxInfo.taxAmount) + " ج.م";
+      bar.classList.add("show");
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById("cart-items");
+      const payCard = document.getElementById("payment-card");
+      const area = getSelectedArea();
+
+      if (!state.cart.length) {
+        itemsEl.innerHTML = '<div class="empty-state">السلة فارغة حالياً. اختر متجراً وأضف منتجات.</div>';
+        payCard.style.display = "none";
+        return;
+      }
+
+      itemsEl.innerHTML = state.cart.map((i) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:900;font-size:14px;">${i.name}</div>
+            <div class="price">${i.price * i.qty} ج.م</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="changeQty('${i.id}', -1)">-</button>
+            <span style="font-weight:900;min-width:18px;text-align:center;">${i.qty}</span>
+            <button type="button" class="qty-btn" onclick="changeQty('${i.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const taxInfo = calculateOrderTax(subtotal);
+      document.getElementById("cart-area-name").textContent = area.name;
+      document.getElementById("subtotal-val").textContent = subtotal + " ج.م";
+      document.getElementById("delivery-val").textContent = area.fee + " ج.م";
+      document.getElementById("tax-rate-label").textContent = taxInfo.ratePercent + "%";
+      document.getElementById("tax-val").textContent = taxInfo.taxAmount + " ج.م";
+      document.getElementById("total-val").textContent = (subtotal + area.fee + taxInfo.taxAmount) + " ج.م";
+      payCard.style.display = "block";
+    }
+
+    async function checkoutOrder() {
+      if (!state.cart.length) return;
+      const area = getSelectedArea();
+      const custName = (document.getElementById("cust-name").value || "عميل").trim();
+      const custPhone = (document.getElementById("cust-phone").value || "").trim();
+      const custAddress = (document.getElementById("cust-address").value || "").trim();
+
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const taxInfo = calculateOrderTax(subtotal);
+      const total = subtotal + area.fee + taxInfo.taxAmount;
+      const itemsText = state.cart.map((i) => `${i.name} × ${i.qty}`).join(" + ");
+      const costSubtotal = state.cart.reduce((s, i) => s + (Number(i.costPrice ?? i.price) || 0) * i.qty, 0);
+      const markupProfit = Math.max(0, subtotal - costSubtotal);
+      appData.markupRevenue = Number(appData.markupRevenue || 0) + markupProfit;
+      const orderId = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+      const activeStoreObj = (appData.stores || []).find((s) => s.key === state.activeStoreKey) || null;
+      const storeKey = activeStoreObj ? activeStoreObj.key : "general";
+      const storeName = activeStoreObj ? activeStoreObj.name : "متجر عام";
+      const itemsDetailed = state.cart.map((i) => ({
+        id: i.id,
+        name: i.name,
+        qty: i.qty,
+        price: i.price,
+        costPrice: i.costPrice ?? i.price,
+        storeKey,
+        storeName
+      }));
+
+      if (!appData.orders) appData.orders = [];
+      if (!appData.drivers) appData.drivers = [];
+      appData.drivers = appData.drivers.map((d) => normalizeDriver(d));
+      const eligibleDrivers = appData.drivers.filter((d) => d.active !== false && !d.manuallyStopped && !d.lockedForSettlement && Number(d.cycleOrders || 0) < 5);
+      let assignedDriver = null;
+      if (eligibleDrivers.length) {
+        const queueIdx = Number(appData.driverQueueIndex || 0) % eligibleDrivers.length;
+        assignedDriver = eligibleDrivers[queueIdx];
+        appData.driverQueueIndex = (queueIdx + 1) % eligibleDrivers.length;
+
+        const orderWork = Number(area.fee) || 0;
+        const orderTax = Number(taxInfo.taxAmount) || 0;
+        assignedDriver.cycleOrders = Number(assignedDriver.cycleOrders || 0) + 1;
+        assignedDriver.cycleWork = Number(assignedDriver.cycleWork || 0) + orderWork;
+        assignedDriver.cycleTax = Number(assignedDriver.cycleTax || 0) + orderTax;
+        assignedDriver.lifetimeOrders = Number(assignedDriver.lifetimeOrders || 0) + 1;
+        assignedDriver.lifetimeWork = Number(assignedDriver.lifetimeWork || 0) + orderWork;
+        if (assignedDriver.cycleOrders >= 5) {
+          assignedDriver.lockedForSettlement = true;
+        }
+      }
+      appData.orders.unshift({
+        id: orderId,
+        customer: custName,
+        phone: custPhone,
+        address: custAddress,
+        area: area.name,
+        subtotal,
+        deliveryFee: area.fee,
+        taxRate: taxInfo.ratePercent,
+        taxAmount: taxInfo.taxAmount,
+        itemsText,
+        costSubtotal,
+        markupProfit,
+        total,
+        payment: "نقدي (كاش)",
+        storeKey,
+        storeName,
+        itemsDetailed,
+        kitchenStatus: "new",
+        createdAt: new Date().toISOString(),
+        driver: assignedDriver ? { name: assignedDriver.name, phone: assignedDriver.phone } : null,
+        stage: 1
+      });
+
+      const newOrder = appData.orders[0];
+      state.cart = [];
+      updateBadges();
+      if (cloudCfg.dbUrl && newOrder) {
+        try {
+          const token = await getValidIdToken();
+          const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+          await fetch(`${cloudCfg.dbUrl}/fi_al_injaz_store/orders/${newOrder.id}.json${authParam}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newOrder)
+          });
+        } catch (e) {}
+      }
+      await saveAppData(true);
+      showToast("تم إرسال طلبك أونلاين بنجاح!");
+      openTab("orders");
+
+      if (appData.whatsapp) {
+        const msg = encodeURIComponent(
+          `طلب جديد (${orderId})
+الاسم: ${custName}
+الموبايل: ${custPhone}
+المنطقة: ${area.name}
+العنوان: ${custAddress}
+الطلبات: ${itemsText}
+الضريبة (${taxInfo.ratePercent}%): ${taxInfo.taxAmount} ج.م
+الدفع: نقدي (كاش)
+الإجمالي: ${total} ج.م`
+        );
+        window.open(`https://wa.me/${appData.whatsapp}?text=${msg}`, "_blank");
+      }
+    }
+
+    async function advanceOrderStage(orderId, stage) {
+      const ord = (appData.orders || []).find((o) => o.id === orderId);
+      if (!ord) return;
+      ord.stage = stage;
+      await saveAppData(true);
+      renderOrders();
+      showToast("تم تحديث حالة الطلب أونلاين");
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("orders-list");
+      const orders = appData.orders || [];
+      if (!orders.length) {
+        list.innerHTML = '<div class="card empty-state">لا توجد طلبات حتى الآن.</div>';
+        return;
+      }
+
+      list.innerHTML = orders.map((o) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;">${o.id} — ${o.customer || "عميل"}</strong>
+            <span class="meta-tag green">نقدي (كاش)</span>
+          </div>
+          <div class="store-desc" style="margin-top:5px;">📍 ${o.area || o.store || ""} ${o.address ? "• " + o.address : ""}</div>
+          ${o.phone ? `<div class="store-desc">📞 ${o.phone}</div>` : ""}
+          ${o.driver ? `<div style="margin-top:6px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:800;">🏍️ المندوب (الأول على الدور): ${o.driver.name} — <span dir="ltr">${o.driver.phone}</span></div>` : ""}
+          ${o.itemsText ? `<div style="font-size:12.5px;font-weight:700;margin-top:6px;">🛍️ ${o.itemsText}</div>` : ""}
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;"><span>الأوردر:</span><strong>${o.subtotal ?? o.total} ج.م</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-top:3px;"><span>توصيل (${o.area || "مركز أبو حماد"}):</span><strong>${o.deliveryFee ?? 0} ج.م</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-top:3px;"><span>الضريبة (${(o.taxRate ?? calculateOrderTax(o.subtotal ?? o.total).ratePercent)}%):</span><strong>${(o.taxAmount ?? calculateOrderTax(o.subtotal ?? o.total).taxAmount)} ج.م</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px dashed var(--border);color:var(--primary);font-weight:900;"><span>الإجمالي:</span><span>${o.total} ج.م</span></div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:800;color:var(--blue);">
+            🏪 المطعم: ${o.storeName || "متجر عام"} • حالة المطبخ: ${
+              o.kitchenStatus === "ready" ? "✅ جاهز للاستلام" :
+              o.kitchenStatus === "preparing" ? "🍳 جاري التجهيز" :
+              o.kitchenStatus === "accepted" ? "👍 استلمه المطعم" : "🔔 بانتظار تأكيد المطعم"
+            }
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:900;color:var(--primary-dark);">
+            ${o.stage === 1 ? "⏳ الأوردر قيد التنفيذ الآن..." : o.stage === 2 ? "🛵 الطلب جاري التوصيل إليك..." : "✅ تم توصيل الأوردر بنجاح"}
+          </div>
+          <div style="height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:6px;">
+            <div style="height:100%;width:${o.stage === 1 ? "35%" : o.stage === 2 ? "72%" : "100%"};background:var(--primary);transition:width 0.3s ease;"></div>
+          </div>
+          <div class="stepper">
+            <div class="step ${o.stage >= 1 ? "done" : ""}" style="${state.adminUnlocked ? "cursor:pointer;" : ""}" onclick="${state.adminUnlocked ? `advanceOrderStage('${o.id}', 1)` : ""}">1. قيد التنفيذ</div>
+            <div class="step ${o.stage >= 2 ? "done" : ""}" style="${state.adminUnlocked ? "cursor:pointer;" : ""}" onclick="${state.adminUnlocked ? `advanceOrderStage('${o.id}', 2)` : ""}">2. الطلب جاري</div>
+            <div class="step ${o.stage >= 3 ? "done" : ""}" style="${state.adminUnlocked ? "cursor:pointer;" : ""}" onclick="${state.adminUnlocked ? `advanceOrderStage('${o.id}', 3)` : ""}">3. تم التوصيل</div>
+          </div>
+          ${state.adminUnlocked ? `<div style="font-size:11px;color:var(--muted);margin-top:6px;">💡 اضغط على أي مرحلة لتحديثها عند العميل</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    /* ================= ADMIN FUNCTIONS ================= */
+
+    function hashPartnerPin(pin) {
+      let h = 2166136261;
+      const s = String(pin || "");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv_" + (h >>> 0).toString(16);
+    }
+
+    function ensurePartnerCredentials() {
+      if (!appData.partnerCredentials || typeof appData.partnerCredentials !== "object") {
+        appData.partnerCredentials = {};
+      }
+      const defaults = { mart: "1111", grill: "2222", pharmacy: "3333", hyper: "4444" };
+      (appData.stores || []).forEach((s, idx) => {
+        if (!appData.partnerCredentials[s.key]) {
+          const fallbackPin = defaults[s.key] || String(5000 + idx);
+          appData.partnerCredentials[s.key] = {
+            pinHash: hashPartnerPin(fallbackPin),
+            hintLast2: fallbackPin.slice(-2),
+            updatedAt: new Date().toISOString()
+          };
+        }
+      });
+    }
+
+    function renderAdminPartnerCreds() {
+      const box = document.getElementById("adm-partner-creds-list");
+      if (!box) return;
+      ensurePartnerCredentials();
+      box.innerHTML = (appData.stores || []).map((s) => {
+        const cred = appData.partnerCredentials[s.key] || {};
+        return `
+          <div class="admin-row" style="gap:6px;flex-wrap:wrap;">
+            <div style="min-width:140px;flex:1;">
+              <strong>${s.emoji || "🏪"} ${s.name}</strong>
+              <div style="font-size:11px;color:var(--muted);">كود: <code>${s.key}</code> • آخر رقمين: **${cred.hintLast2 || "••"}</div>
+            </div>
+            <input id="p-pin-${s.key}" class="input" style="width:120px;padding:6px 9px;font-size:12px;" placeholder="كود سري جديد" />
+            <button type="button" class="btn btn-sm btn-green" onclick="adminSetPartnerPin('${s.key}')">حفظ الكود</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function adminSetPartnerPin(storeKey) {
+      const inp = document.getElementById("p-pin-" + storeKey);
+      const pin = (inp?.value || "").trim();
+      if (pin.length < 4) {
+        showToast("الكود السري يجب أن يكون 4 أحرف/أرقام على الأقل");
+        return;
+      }
+      ensurePartnerCredentials();
+      appData.partnerCredentials[storeKey] = {
+        pinHash: hashPartnerPin(pin),
+        hintLast2: pin.slice(-2),
+        updatedAt: new Date().toISOString()
+      };
+      if (inp) inp.value = "";
+      await saveAppData(true);
+      renderAdminPartnerCreds();
+      showToast("تم تحديث كود دخول الشريك ونشره");
+    }
+
+    function refreshAdminUI() {
+      const storeOpts = appData.stores.map((s) => `<option value="${s.key}">${s.emoji} ${s.name}</option>`).join("");
+      document.getElementById("adm-prod-store").innerHTML = storeOpts;
+      document.getElementById("adm-filter-store").innerHTML = `<option value="all">كل المتاجر</option>` + storeOpts;
+
+      document.getElementById("adm-store-cat").innerHTML = appData.categories.map((c) =>
+        `<option value="${c.id}">${c.emoji} ${c.name}</option>`
+      ).join("");
+
+      document.getElementById("fb-db-url").value = cloudCfg.dbUrl || "";
+      document.getElementById("adm-whatsapp-num").value = appData.whatsapp || "";
+
+      renderAdminProducts();
+      renderAdminStores();
+      renderAdminPartnerCreds();
+      renderAdminCats();
+      renderAdminDelivery();
+    }
+
+    async function adminAddProduct() {
+      const storeKey = document.getElementById("adm-prod-store").value;
+      const name = (document.getElementById("adm-prod-name").value || "").trim();
+      const emoji = (document.getElementById("adm-prod-emoji").value || "🍽️").trim();
+      const rawCost = document.getElementById("adm-prod-cost")?.value;
+      const price = Number(document.getElementById("adm-prod-price").value);
+      const costPrice = rawCost !== "" && rawCost !== undefined ? Number(rawCost) : price;
+      const oldPrice = Number(document.getElementById("adm-prod-old").value) || 0;
+
+      if (!name || !price || price <= 0) {
+        showToast("اكتب اسم المنتج وسعر البيع بشكل صحيح");
+        return;
+      }
+
+      const store = appData.stores.find((s) => s.key === storeKey);
+      if (!store) return;
+      if (!store.products) store.products = [];
+
+      store.products.unshift({
+        id: "prod_" + Date.now(),
+        emoji,
+        name,
+        costPrice: isNaN(costPrice) ? price : costPrice,
+        price,
+        oldPrice
+      });
+
+      await saveAppData(true);
+      document.getElementById("adm-prod-name").value = "";
+      if (document.getElementById("adm-prod-cost")) document.getElementById("adm-prod-cost").value = "";
+      document.getElementById("adm-prod-price").value = "";
+      document.getElementById("adm-prod-old").value = "";
+      syncMarkupPreview();
+      renderAdminProducts();
+      renderStores();
+      showToast("تمت إضافة ونشر المنتج للعملاء");
+    }
+
+    function renderAdminProducts() {
+      const filterKey = document.getElementById("adm-filter-store").value || "all";
+      const rows = [];
+
+      appData.stores.forEach((s) => {
+        if (filterKey !== "all" && s.key !== filterKey) return;
+        (s.products || []).forEach((p) => {
+          rows.push(`
+            <div class="admin-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:900;font-size:13.5px;">${p.emoji || "🍽️"} ${p.name}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${s.name} • تكلفة: <strong>${p.costPrice ?? p.price}</strong> • فارق: <strong style="color:var(--green);">+${Math.max(0, (Number(p.price)||0) - (Number(p.costPrice ?? p.price)||0))} ج.م</strong></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <input type="number" class="inline-price" title="تكلفة المطعم" id="cost-inp-${p.id}" value="${p.costPrice ?? p.price}" />
+                <input type="number" class="inline-price" title="سعر البيع" id="price-inp-${p.id}" value="${p.price}" />
+                <button type="button" class="btn btn-sm btn-green" onclick="adminUpdatePrice('${s.key}', '${p.id}')">حفظ</button>
+                <button type="button" class="btn btn-sm btn-soft-danger" onclick="adminDeleteProduct('${s.key}', '${p.id}')">حذف</button>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      document.getElementById("adm-products-list").innerHTML = rows.length
+        ? rows.join("")
+        : '<div class="empty-state">لا توجد منتجات.</div>';
+    }
+
+    function syncMarkupPreview() {
+      const el = document.getElementById("adm-markup-preview");
+      if (!el) return;
+      const cost = Number(document.getElementById("adm-prod-cost")?.value || 0);
+      const sell = Number(document.getElementById("adm-prod-price")?.value || 0);
+      const diff = sell - cost;
+      el.textContent = `ربح الفارق: ${diff >= 0 ? "+" : ""}${diff} ج.م`;
+    }
+
+    async function adminUpdatePrice(storeKey, prodId) {
+      const store = appData.stores.find((s) => s.key === storeKey);
+      const prod = store && (store.products || []).find((p) => p.id === prodId);
+      const newVal = Number(document.getElementById("price-inp-" + prodId).value);
+      const newCostRaw = document.getElementById("cost-inp-" + prodId)?.value;
+      const newCost = newCostRaw !== undefined && newCostRaw !== "" ? Number(newCostRaw) : prod.costPrice ?? newVal;
+      if (!prod || !newVal || newVal <= 0) {
+        showToast("أدخل سعراً صحيحاً");
+        return;
+      }
+      prod.costPrice = isNaN(newCost) ? newVal : newCost;
+      prod.price = newVal;
+      await saveAppData(true);
+      renderAdminProducts();
+      showToast("تم تعديل التكلفة وسعر البيع ونشره");
+    }
+
+    async function adminDeleteProduct(storeKey, prodId) {
+      const store = appData.stores.find((s) => s.key === storeKey);
+      if (!store) return;
+      store.products = (store.products || []).filter((p) => p.id !== prodId);
+      await saveAppData(true);
+      renderAdminProducts();
+      showToast("تم حذف المنتج");
+    }
+
+    async function adminAddStore() {
+      const name = (document.getElementById("adm-store-name").value || "").trim();
+      const cat = document.getElementById("adm-store-cat").value;
+      const location = (document.getElementById("adm-store-loc").value || "").trim();
+      const eta = (document.getElementById("adm-store-eta").value || "20-30 دقيقة").trim();
+      const desc = (document.getElementById("adm-store-desc").value || "توصيل سريع").trim();
+      const emoji = (document.getElementById("adm-store-emoji").value || "🏪").trim();
+
+      if (!name) {
+        showToast("اكتب اسم المطعم أو المتجر");
+        return;
+      }
+
+      appData.stores.unshift({
+        key: "store_" + Date.now(),
+        cat,
+        emoji,
+        name,
+        desc,
+        location: location || "مركز أبو حماد",
+        rating: "5.0",
+        eta,
+        products: []
+      });
+
+      await saveAppData(true);
+      document.getElementById("adm-store-name").value = "";
+      document.getElementById("adm-store-loc").value = "";
+      document.getElementById("adm-store-desc").value = "";
+      renderStores();
+      refreshAdminUI();
+      showToast("تمت إضافة ونشر المطعم / المتجر");
+    }
+
+    function renderAdminStores() {
+      document.getElementById("adm-stores-list").innerHTML = appData.stores.map((s) => `
+        <div class="admin-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${s.emoji} ${s.name}</strong>
+            <button type="button" class="btn btn-sm btn-soft-danger" onclick="adminDeleteStore('${s.key}')">حذف</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input id="loc-inp-${s.key}" class="input" style="padding:7px 10px;font-size:12.5px;" value="${s.location || ""}" placeholder="الموقع القريب من المطعم" />
+            <button type="button" class="btn btn-sm btn-dark" onclick="adminSaveStoreLoc('${s.key}')">تحديث الموقع</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function adminSaveStoreLoc(storeKey) {
+      const store = appData.stores.find((s) => s.key === storeKey);
+      if (!store) return;
+      store.location = (document.getElementById("loc-inp-" + storeKey).value || "").trim();
+      await saveAppData(true);
+      renderStores();
+      showToast("تم تحديث موقع المطعم ونشره");
+    }
+
+    async function adminDeleteStore(storeKey) {
+      appData.stores = appData.stores.filter((s) => s.key !== storeKey);
+      await saveAppData(true);
+      renderStores();
+      refreshAdminUI();
+      showToast("تم حذف المتجر");
+    }
+
+    async function adminAddCategory() {
+      const name = (document.getElementById("adm-cat-name").value || "").trim();
+      const emoji = (document.getElementById("adm-cat-emoji").value || "🏷️").trim();
+      if (!name) {
+        showToast("اكتب اسم البند");
+        return;
+      }
+      appData.categories.push({ id: "cat_" + Date.now(), name, emoji });
+      await saveAppData(true);
+      document.getElementById("adm-cat-name").value = "";
+      renderCategories();
+      refreshAdminUI();
+      showToast("تمت إضافة البند بنجاح");
+    }
+
+    function renderAdminCats() {
+      document.getElementById("adm-cats-list").innerHTML = appData.categories.map((c) => `
+        <div class="admin-row">
+          <strong>${c.emoji} ${c.name}</strong>
+          <button type="button" class="btn btn-sm btn-soft-danger" onclick="adminDeleteCat('${c.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    async function adminDeleteCat(catId) {
+      appData.categories = appData.categories.filter((c) => c.id !== catId);
+      if (state.cat === catId) state.cat = "all";
+      await saveAppData(true);
+      renderCategories();
+      renderStores();
+      refreshAdminUI();
+      showToast("تم حذف البند");
+    }
+
+    async function adminAddArea() {
+      const name = (document.getElementById("adm-area-name").value || "").trim();
+      const fee = Number(document.getElementById("adm-area-fee").value);
+      const landmark = (document.getElementById("adm-area-landmark").value || "").trim();
+
+      if (!name || isNaN(fee) || fee < 0) {
+        showToast("اكتب اسم المنطقة وسعر التوصيل");
+        return;
+      }
+
+      appData.areas.push({ id: "area_" + Date.now(), name, fee, landmark });
+      await saveAppData(true);
+      document.getElementById("adm-area-name").value = "";
+      document.getElementById("adm-area-fee").value = "";
+      document.getElementById("adm-area-landmark").value = "";
+      renderAdminDelivery();
+      showToast("تمت إضافة منطقة التوصيل");
+    }
+
+    function normalizeDriver(d) {
+      return Object.assign({
+        vodafonePhone: "",
+        hasVodafoneCash: false,
+        active: true,
+        manuallyStopped: false,
+        stopReason: "",
+        cycleOrders: 0,
+        cycleWork: 0,
+        cycleTax: 0,
+        arrears: 0,
+        lifetimeOrders: 0,
+        lifetimeWork: 0,
+        lockedForSettlement: false,
+        lastSettlement: null
+      }, d || {});
+    }
+
+    async function toggleDriverStop(driverId, shouldStop) {
+      const idx = (appData.drivers || []).findIndex((d) => d.id === driverId);
+      if (idx === -1) return;
+      const drv = normalizeDriver(appData.drivers[idx]);
+      if (shouldStop) {
+        drv.manuallyStopped = true;
+        drv.active = false;
+        drv.stopReason = "موقوف يدوياً من المدير لحين السداد";
+      } else {
+        drv.manuallyStopped = false;
+        drv.lockedForSettlement = false;
+        drv.active = true;
+        drv.stopReason = "";
+      }
+      appData.drivers[idx] = drv;
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast(shouldStop ? `تم إيقاف الأوردرات عن ${drv.name}` : `تم تشغيل ${drv.name} لاستقبال الأوردرات`);
+    }
+
+    async function adminUpdateDriverInfo(driverId) {
+      const idx = (appData.drivers || []).findIndex((d) => d.id === driverId);
+      if (idx === -1) return;
+      const drv = normalizeDriver(appData.drivers[idx]);
+      const newName = (document.getElementById("drv-edit-name-" + driverId)?.value || "").trim();
+      const newPhone = (document.getElementById("drv-edit-phone-" + driverId)?.value || "").trim();
+      if (!newName) {
+        showToast("اسم المندوب لا يمكن أن يكون فارغاً");
+        return;
+      }
+      drv.name = newName;
+      drv.phone = newPhone || drv.phone;
+      appData.drivers[idx] = drv;
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast("تم حفظ بيانات المندوب");
+    }
+
+    function getDriverCycleMetrics(d) {
+      const drv = normalizeDriver(d);
+      const cycleWork = Number(drv.cycleWork || 0);
+      const adminShare = Math.round(cycleWork * 0.12);
+      const driverNet = cycleWork - adminShare;
+      const taxAndArrears = Number(drv.cycleTax || 0) + Number(drv.arrears || 0);
+      const requiredToSettle = adminShare + taxAndArrears;
+      return {
+        drv,
+        cycleWork,
+        adminShare,
+        driverNet,
+        taxAndArrears,
+        requiredToSettle
+      };
+    }
+
+    function renderDriversCycleSummary() {
+      const box = document.getElementById("drivers-cycle-summary");
+      if (!box) return;
+      const drivers = (appData.drivers || []).map(normalizeDriver);
+      const totals = drivers.reduce((acc, d) => {
+        const m = getDriverCycleMetrics(d);
+        acc.work += m.cycleWork;
+        acc.admin += m.adminShare;
+        acc.tax += Number(d.cycleTax || 0);
+        acc.locked += d.lockedForSettlement ? 1 : 0;
+        return acc;
+      }, { work: 0, admin: 0, tax: 0, locked: 0 });
+
+      box.innerHTML = `
+        <div class="form-row-2">
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;">إجمالي شغل الدورات الحالية</div>
+            <div style="font-size:16px;font-weight:900;color:var(--text);margin-top:2px;">${totals.work} ج.م</div>
+          </div>
+          <div style="background:var(--primary-soft);border:1px solid #fed7aa;border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:var(--primary-dark);font-weight:700;">نسبتك من الدليفري (12%)</div>
+            <div style="font-size:16px;font-weight:900;color:var(--primary-dark);margin-top:2px;">${totals.admin} ج.م</div>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:8px;">
+          <div style="background:var(--green-soft);border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:var(--green);font-weight:700;">دخل فارق الأسعار (المنتجات)</div>
+            <div style="font-size:15px;font-weight:900;color:var(--green);margin-top:2px;">${Number(appData.markupRevenue || 0)} ج.م</div>
+          </div>
+          <div style="background:#111827;color:#fff;border-radius:12px;padding:10px;">
+            <div style="font-size:11px;opacity:0.8;font-weight:700;">إجمالي دخلك (12% + الفارق)</div>
+            <div style="font-size:15px;font-weight:900;margin-top:2px;">${totals.admin + Number(appData.markupRevenue || 0)} ج.م</div>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:8px;">
+          <div style="background:var(--blue-soft);border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:var(--blue);font-weight:700;">الضريبة المحصّلة</div>
+            <div style="font-size:15px;font-weight:900;color:var(--blue);margin-top:2px;">${totals.tax} ج.م</div>
+          </div>
+          <div style="background:${totals.locked ? "var(--danger-soft)" : "var(--green-soft)"};border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:${totals.locked ? "var(--danger)" : "var(--green)"};font-weight:700;">حالة القفل (5 أوردرات)</div>
+            <div style="font-size:14px;font-weight:900;color:${totals.locked ? "var(--danger)" : "var(--green)"};margin-top:2px;">${totals.locked ? totals.locked + " مقفول للتصفية" : "الكل متاح للتوزيع"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function adminAddDriver() {
+      const name = (document.getElementById("adm-driver-name").value || "").trim();
+      const phone = (document.getElementById("adm-driver-phone").value || "").trim();
+      const vodafonePhone = (document.getElementById("adm-driver-vf").value || "").trim();
+      const hasVodafoneCash = Boolean(document.getElementById("adm-driver-has-vf")?.checked || vodafonePhone);
+      if (!name) {
+        showToast("اكتب اسم المندوب");
+        return;
+      }
+      if (!appData.drivers) appData.drivers = [];
+      appData.drivers.push(normalizeDriver({
+        id: "drv_" + Date.now(),
+        name,
+        phone: phone || "غير مسجل",
+        vodafonePhone,
+        hasVodafoneCash,
+        active: true
+      }));
+      await saveAppData(true);
+      document.getElementById("adm-driver-name").value = "";
+      document.getElementById("adm-driver-phone").value = "";
+      const vfInp = document.getElementById("adm-driver-vf");
+      const vfChk = document.getElementById("adm-driver-has-vf");
+      if (vfInp) vfInp.value = "";
+      if (vfChk) vfChk.checked = false;
+      renderAdminDelivery();
+      showToast("تمت إضافة مندوب الدليفري وحساب دورته");
+    }
+
+    async function settleDriverCycle(driverId, method) {
+      const idx = (appData.drivers || []).findIndex((d) => d.id === driverId);
+      if (idx === -1) return;
+      const m = getDriverCycleMetrics(appData.drivers[idx]);
+      const drv = m.drv;
+      drv.lastSettlement = {
+        method,
+        paidAmount: m.requiredToSettle,
+        cycleWork: m.cycleWork,
+        adminShare: m.adminShare,
+        taxAndArrears: m.taxAndArrears,
+        ordersCount: Number(drv.cycleOrders || 0),
+        date: new Date().toLocaleString("ar-EG")
+      };
+      drv.cycleOrders = 0;
+      drv.cycleWork = 0;
+      drv.cycleTax = 0;
+      drv.arrears = 0;
+      drv.lockedForSettlement = false;
+      drv.manuallyStopped = false;
+      drv.stopReason = "";
+      drv.active = true;
+      appData.drivers[idx] = drv;
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast(`تم تأكيد (${method}) وفتح 5 أوردرات جديدة لـ ${drv.name}`);
+    }
+
+    async function unlockDriverManually(driverId) {
+      const idx = (appData.drivers || []).findIndex((d) => d.id === driverId);
+      if (idx === -1) return;
+      const drv = normalizeDriver(appData.drivers[idx]);
+      drv.lockedForSettlement = false;
+      drv.manuallyStopped = false;
+      drv.stopReason = "";
+      drv.active = true;
+      appData.drivers[idx] = drv;
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast(`تم فتح التوزيع يدوياً للمندوب ${drv.name}`);
+    }
+
+    function renderAdminDelivery() {
+      const vList = document.getElementById("adm-villages-fees-list");
+      if (vList) {
+        vList.innerHTML = ABU_HAMMAD_VILLAGES.map((v) => {
+          const areaMatch = appData.areas.find((a) => a.name === v.name);
+          const currentFee = areaMatch ? areaMatch.fee : v.fee;
+          return `
+            <div class="admin-row">
+              <div>
+                <strong>🏘️ ${v.name}</strong>
+                <div style="font-size:11px;color:var(--muted);">داخل نطاق مركز أبو حماد</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" class="inline-price" id="vfee-inp-${v.id}" value="${currentFee}" />
+                <button type="button" class="btn btn-sm btn-green" onclick="adminSaveVillageFee('${v.id}')">حفظ</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("adm-areas-list").innerHTML = appData.areas.map((a) => `
+        <div class="admin-row">
+          <div>
+            <strong>📍 ${a.name}</strong>
+            <div style="font-size:11.5px;color:var(--muted);">${a.landmark || ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="number" class="inline-price" id="fee-inp-${a.id}" value="${a.fee}" />
+            <button type="button" class="btn btn-sm btn-green" onclick="adminSaveAreaFee('${a.id}')">حفظ</button>
+            <button type="button" class="btn btn-sm btn-soft-danger" onclick="adminDeleteArea('${a.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      renderDriversCycleSummary();
+      const driversArr = (appData.drivers || []).map(normalizeDriver);
+      const countEl = document.getElementById("adm-drivers-count");
+      if (countEl) countEl.textContent = driversArr.length + " مناديب";
+      const eligibleArr = driversArr.filter((d) => d.active !== false && !d.manuallyStopped && !d.lockedForSettlement && Number(d.cycleOrders || 0) < 5);
+      const nextEligible = eligibleArr.length ? eligibleArr[Number(appData.driverQueueIndex || 0) % eligibleArr.length] : null;
+
+      document.getElementById("adm-drivers-list").innerHTML = driversArr.length ? driversArr.map((rawD, idx) => {
+        const m = getDriverCycleMetrics(rawD);
+        const d = m.drv;
+        const cycleCount = Number(d.cycleOrders || 0);
+        const pct = Math.min(100, Math.round((cycleCount / 5) * 100));
+        const isManuallyStopped = Boolean(d.manuallyStopped || d.active === false);
+        const isAutoLocked = Boolean(d.lockedForSettlement || cycleCount >= 5);
+        const isStopped = isManuallyStopped || isAutoLocked;
+        const isNext = !isStopped && nextEligible && nextEligible.id === d.id;
+
+        const statusBadge = isManuallyStopped
+          ? '<span class="meta-tag" style="background:var(--danger-soft);color:var(--danger);border:0;">⛔ موقوف عن الأوردرات</span>'
+          : (isAutoLocked
+              ? '<span class="meta-tag" style="background:var(--danger-soft);color:var(--danger);border:0;">🔒 مقفول عند 5 أوردرات</span>'
+              : (isNext
+                  ? '<span class="meta-tag green">🟢 شغّال وعليه الدور</span>'
+                  : '<span class="meta-tag blue">✅ شغّال</span>'));
+
+        return `
+          <div style="background:var(--surface-2);border:1.5px solid ${isStopped ? "#fecdd3" : "var(--border)"};border-radius:16px;padding:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-weight:900;font-size:14px;">
+                  ${isStopped ? "⛔" : (isNext ? "🟢" : "🏍️")} ${d.name} ${statusBadge}
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                  📞 ${d.phone}
+                  ${d.hasVodafoneCash ? ` • <strong style="color:#b91c1c;">📱 فودافون كاش: ${d.vodafonePhone || d.phone}</strong>` : ' • <span>💵 نقدي فقط</span>'}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                ${!isStopped
+                  ? `<button type="button" class="btn btn-sm btn-soft-danger" onclick="toggleDriverStop('${d.id}', true)">⛔ إيقاف الأوردرات</button>`
+                  : `<button type="button" class="btn btn-sm btn-green" onclick="toggleDriverStop('${d.id}', false)">▶️ تشغيل المندوب</button>`}
+                ${!isStopped && !isNext ? `<button type="button" class="btn btn-sm btn-light" onclick="adminSetNextDriver(${idx})">خليه الدور</button>` : ''}
+                <button type="button" class="btn btn-sm btn-light" onclick="adminDeleteDriver('${d.id}')">🗑 حذف</button>
+              </div>
+            </div>
+
+            <!-- تعديل سريع لاسم المندوب ورقمه -->
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-top:8px;">
+              <input id="drv-edit-name-${d.id}" class="input" style="padding:6px 9px;font-size:12px;" value="${d.name}" placeholder="اسم المندوب" />
+              <input id="drv-edit-phone-${d.id}" class="input" style="padding:6px 9px;font-size:12px;" value="${d.phone}" placeholder="رقم الموبايل" />
+              <button type="button" class="btn btn-sm btn-dark" onclick="adminUpdateDriverInfo('${d.id}')">حفظ الاسم</button>
+            </div>
+
+            <!-- شريط عداد الدورة وإجمالي العمر -->
+            <div style="margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+                <span>عدّاد الدورة: <strong style="color:${isStopped ? "var(--danger)" : "var(--primary)"};">${cycleCount} / 5 أوردرات</strong></span>
+                <span style="color:var(--muted);">إجمالي عمره: ${Number(d.lifetimeOrders || 0)} طلب • ${Number(d.lifetimeWork || 0)} ج.م</span>
+              </div>
+              <div style="height:7px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:6px;">
+                <div style="height:100%;width:${pct}%;background:${isStopped ? "var(--danger)" : "var(--primary)"};transition:width 0.25s ease;"></div>
+              </div>
+            </div>
+
+            <!-- تفاصيل الحساب -->
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;font-size:12px;">
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+                <span style="color:var(--muted);">شغل الدورة الحالية:</span>
+                <div style="font-weight:900;">${m.cycleWork} ج.م</div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+                <span style="color:var(--muted);">صافي المندوب (88%):</span>
+                <div style="font-weight:900;color:var(--green);">${m.driverNet} ج.م</div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+                <span style="color:var(--muted);">نسبتك (12%):</span>
+                <div style="font-weight:900;color:var(--primary-dark);">${m.adminShare} ج.م</div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+                <span style="color:var(--muted);">الضريبة + المتأخرات:</span>
+                <div style="font-weight:900;color:var(--blue);">${m.taxAndArrears} ج.م</div>
+              </div>
+            </div>
+
+            <!-- المطلوب توريده + أزرار التصفية -->
+            <div style="margin-top:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:9px 10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;color:#9a3412;">
+                <span>المطلوب توريده لفتح 5 أوردرات:</span>
+                <span style="font-size:15px;">${m.requiredToSettle} ج.م</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+                <button type="button" class="btn btn-sm btn-primary" onclick="settleDriverCycle('${d.id}', 'فودافون كاش')">✓ تأكيد فودافون كاش وفتح 5</button>
+                <button type="button" class="btn btn-sm btn-green" onclick="settleDriverCycle('${d.id}', 'استلام نقدي')">✓ استلام نقدي وفتح 5</button>
+              </div>
+            </div>
+
+            ${d.lastSettlement ? `
+              <div style="margin-top:7px;font-size:11.5px;color:#374151;background:#fff;border:1px dashed var(--border);border-radius:10px;padding:6px 9px;">
+                🧾 <strong>آخر تصفية:</strong> ${d.lastSettlement.paidAmount} ج.م (${d.lastSettlement.method}) • ${d.lastSettlement.ordersCount} أوردرات • ${d.lastSettlement.date}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("") : '<div class="empty-state">لا يوجد مناديب مضافون بعد.</div>';
+    }
+
+    async function adminSaveVillageFee(villageId) {
+      const v = ABU_HAMMAD_VILLAGES.find((x) => x.id === villageId);
+      if (!v) return;
+      const val = Number(document.getElementById("vfee-inp-" + villageId).value);
+      if (isNaN(val) || val < 0) {
+        showToast("أدخل سعر توصيل صحيح");
+        return;
+      }
+      v.fee = val;
+      let area = appData.areas.find((a) => a.name === v.name);
+      if (!area) {
+        area = { id: "a_" + v.id, name: v.name, fee: val, landmark: "نطاق مركز أبو حماد" };
+        appData.areas.push(area);
+      } else {
+        area.fee = val;
+      }
+      await saveAppData(true);
+      renderCart();
+      updateFloatingCart();
+      renderAdminDelivery();
+      showToast(`تم تحديث توصيل ${v.name} إلى ${val} ج.م`);
+    }
+
+    async function adminSaveAreaFee(areaId) {
+      const area = appData.areas.find((a) => a.id === areaId);
+      const val = Number(document.getElementById("fee-inp-" + areaId).value);
+      if (!area || isNaN(val) || val < 0) return;
+      area.fee = val;
+      await saveAppData(true);
+      renderCart();
+      updateFloatingCart();
+      showToast("تم تحديث سعر الدليفري");
+    }
+
+    async function adminDeleteArea(areaId) {
+      if (appData.areas.length <= 1) {
+        showToast("لازم تفضل منطقة واحدة على الأقل");
+        return;
+      }
+      appData.areas = appData.areas.filter((a) => a.id !== areaId);
+      if (state.areaId === areaId) {
+        state.areaId = appData.areas[0].id;
+        document.getElementById("current-area").textContent = appData.areas[0].name;
+      }
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast("تم حذف المنطقة");
+    }
+
+    async function adminDeleteDriver(drvId) {
+      appData.drivers = (appData.drivers || []).filter((d) => d.id !== drvId);
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast("تم حذف المندوب");
+    }
+
+    async function adminSetNextDriver(idx) {
+      appData.driverQueueIndex = idx;
+      await saveAppData(true);
+      renderAdminDelivery();
+      showToast("تم تعيين المندوب التالي على الدور");
+    }
+
+    async function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      state.areaId = appData.areas[0].id;
+      document.getElementById("current-area").textContent = appData.areas[0].name;
+      await saveAppData(true);
+      renderCategories();
+      renderStores();
+      refreshAdminUI();
+      showToast("تمت استعادة البيانات الافتراضية");
+    }
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+      if (btn.dataset.tab !== "admin") {
+        btn.addEventListener("click", () => openTab(btn.dataset.tab));
+      }
+    });
+
+    /* ================= GPS GEOFENCE (ABU HAMMAD CENTER & VILLAGES) ================= */
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function openCustomerLocationModal() {
+      const list = document.getElementById("nasr-districts-list");
+      list.innerHTML = ABU_HAMMAD_VILLAGES.map((d) => `
+        <button type="button" class="area-option" onclick="selectCustomerDistrict('${d.id}')">
+          <span>📍 ${d.name}</span>
+          <span class="meta-tag orange">${(appData.areas.find(a => a.name === d.name)?.fee ?? d.fee)} ج.م</span>
+        </button>
+      `).join("");
+      document.getElementById("customer-loc-modal").classList.add("open");
+    }
+
+    function closeCustomerLocationModal() {
+      document.getElementById("customer-loc-modal").classList.remove("open");
+    }
+
+    function selectCustomerDistrict(districtId) {
+      const d = ABU_HAMMAD_VILLAGES.find((x) => x.id === districtId);
+      if (!d) return;
+      const dist = haversineKm(d.lat, d.lng, GEOFENCE_CFG.centerLat, GEOFENCE_CFG.centerLng);
+      GEOFENCE_CFG.checked = true;
+      GEOFENCE_CFG.allowed = true;
+      GEOFENCE_CFG.selectedDistrict = d.name;
+      GEOFENCE_CFG.lastDistanceKm = dist;
+      GEOFENCE_CFG.lastError = "";
+      localStorage.setItem("fi_al_injaz_customer_loc", JSON.stringify({ name: d.name, dist }));
+      let matchingArea = appData.areas.find((a) => a.name === d.name) || appData.areas.find((a) => a.name.includes(d.name.split(" ")[0]));
+      if (!matchingArea) {
+        matchingArea = { id: "a_" + d.id, name: d.name, fee: d.fee || 25, landmark: "نطاق مركز أبو حماد" };
+        appData.areas.push(matchingArea);
+      }
+      state.areaId = matchingArea.id;
+      document.getElementById("current-area").textContent = matchingArea.name;
+      applyGeofenceUI();
+      closeCustomerLocationModal();
+      showToast("تم تحديد موقعك: " + d.name);
+    }
+
+    function applyGeofenceUI() {
+      const banner = document.getElementById("geofence-banner");
+      const statusEl = document.getElementById("gps-status-text");
+      const modalStatusEl = document.getElementById("cust-modal-gps-status");
+      const locCard = document.getElementById("customer-loc-card");
+      const locTitle = document.getElementById("cust-loc-title");
+      const locSub = document.getElementById("cust-loc-sub");
+      const checkoutBtn = document.querySelector('#payment-card button[onclick="checkoutOrder()"]');
+      const addBtns = document.querySelectorAll('#store-products button.btn-primary');
+
+      if (!GEOFENCE_CFG.checked) {
+        banner.classList.remove("show");
+        if (locCard) locCard.classList.remove("ok");
+        if (locTitle) locTitle.textContent = "📍 حدّد موقعك داخل مركز أبو حماد والقرى";
+        if (locSub) locSub.textContent = "اضغط لتحديد موقعك بـ GPS أو اختيار قريتك في أبو حماد";
+        const msg = `🛰️ في انتظار GPS — النطاق: ${GEOFENCE_CFG.zoneName} (${GEOFENCE_CFG.radiusKm} كم)`;
+        if (statusEl) { statusEl.className = "gps-status warn"; statusEl.textContent = msg; }
+        if (modalStatusEl) { modalStatusEl.className = "gps-status warn"; modalStatusEl.textContent = msg; }
+        return;
+      }
+
+      if (GEOFENCE_CFG.allowed) {
+        banner.classList.remove("show");
+        if (locCard) locCard.classList.add("ok");
+        const distTxt = GEOFENCE_CFG.lastDistanceKm !== null ? ` • ${GEOFENCE_CFG.lastDistanceKm.toFixed(2)} كم` : "";
+        const placeLabel = GEOFENCE_CFG.selectedDistrict || GEOFENCE_CFG.zoneName;
+        if (locTitle) locTitle.textContent = `✅ موقعك محدد: ${placeLabel}`;
+        if (locSub) locSub.textContent = `الطلبات متاحة في مركز أبو حماد والقرى${distTxt}`;
+        if (checkoutBtn) { checkoutBtn.disabled = false; checkoutBtn.style.opacity = "1"; }
+        addBtns.forEach((b) => { b.disabled = false; b.style.opacity = "1"; });
+        const okMsg = `✅ موقعك داخل ${GEOFENCE_CFG.zoneName}${distTxt}`;
+        if (statusEl) { statusEl.className = "gps-status ok"; statusEl.textContent = okMsg; }
+        if (modalStatusEl) { modalStatusEl.className = "gps-status ok"; modalStatusEl.textContent = okMsg; }
+      } else {
+        banner.classList.add("show");
+        if (locCard) locCard.classList.remove("ok");
+        if (locTitle) locTitle.textContent = "⚠️ خارج النطاق أو لم يتم تأكيد GPS";
+        if (locSub) locSub.textContent = "اضغط لتحديد موقعك يدوياً داخل مركز أبو حماد والقرى";
+        if (checkoutBtn) { checkoutBtn.disabled = true; checkoutBtn.style.opacity = "0.5"; }
+        addBtns.forEach((b) => { b.disabled = true; b.style.opacity = "0.5"; });
+        const errMsg = GEOFENCE_CFG.lastError || `🚫 خارج نطاق ${GEOFENCE_CFG.zoneName}`;
+        if (statusEl) { statusEl.className = "gps-status blocked"; statusEl.textContent = errMsg; }
+        if (modalStatusEl) { modalStatusEl.className = "gps-status blocked"; modalStatusEl.textContent = errMsg; }
+      }
+    }
+
+    function checkServiceGeofence(showFeedback = false) {
+      const isSecure = window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!navigator.geolocation || !isSecure) {
+        GEOFENCE_CFG.checked = false;
+        GEOFENCE_CFG.allowed = true;
+        GEOFENCE_CFG.lastError = "⚠️ فتح الملف محلياً يمنع GPS التلقائي؛ حدّد قريتك من القائمة.";
+        applyGeofenceUI();
+        if (showFeedback) openCustomerLocationModal();
+        return;
+      }
+
+      if (showFeedback) showToast("جاري تحديد موقعك بـ GPS...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const dist = haversineKm(latitude, longitude, GEOFENCE_CFG.centerLat, GEOFENCE_CFG.centerLng);
+          GEOFENCE_CFG.checked = true;
+          GEOFENCE_CFG.lastDistanceKm = dist;
+          GEOFENCE_CFG.allowed = dist <= GEOFENCE_CFG.radiusKm;
+          GEOFENCE_CFG.selectedDistrict = GEOFENCE_CFG.allowed ? "موقع GPS الحالي (مركز أبو حماد)" : "";
+          GEOFENCE_CFG.lastError = GEOFENCE_CFG.allowed
+            ? ""
+            : `🚫 أنت خارج نطاق ${GEOFENCE_CFG.zoneName} (المسافة: ${dist.toFixed(2)} كم / الحد ${GEOFENCE_CFG.radiusKm} كم)`;
+          applyGeofenceUI();
+          if (showFeedback) {
+            showToast(GEOFENCE_CFG.allowed ? "موقعك داخل مركز أبو حماد والقرى" : "خارج نطاق الخدمة المسموح");
+          }
+        },
+        (err) => {
+          GEOFENCE_CFG.checked = false;
+          GEOFENCE_CFG.allowed = true;
+          GEOFENCE_CFG.lastError = err.code === 1
+            ? "⚠️ لم يتم السماح بـ GPS؛ يمكنك اختيار قريتك في مركز أبو حماد."
+            : "⚠️ تعذر قراءة GPS؛ حدّد موقعك من القائمة.";
+          applyGeofenceUI();
+          if (showFeedback) openCustomerLocationModal();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    function simulateNasrCityTest() {
+      selectCustomerDistrict("center");
+    }
+
+    function autoLocateOnClick() {
+      const isSecure = window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!navigator.geolocation || !isSecure) {
+        openCustomerLocationModal();
+        return;
+      }
+      showToast("جاري تحديد موقعك تلقائياً...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const dist = haversineKm(latitude, longitude, GEOFENCE_CFG.centerLat, GEOFENCE_CFG.centerLng);
+          GEOFENCE_CFG.checked = true;
+          GEOFENCE_CFG.lastDistanceKm = dist;
+          GEOFENCE_CFG.allowed = dist <= GEOFENCE_CFG.radiusKm;
+          GEOFENCE_CFG.selectedDistrict = GEOFENCE_CFG.allowed ? "موقع GPS الحالي (مركز أبو حماد)" : "";
+          GEOFENCE_CFG.lastError = GEOFENCE_CFG.allowed
+            ? ""
+            : `🚫 أنت خارج نطاق ${GEOFENCE_CFG.zoneName} (المسافة: ${dist.toFixed(2)} كم / الحد ${GEOFENCE_CFG.radiusKm} كم)`;
+          if (GEOFENCE_CFG.allowed) {
+            localStorage.setItem("fi_al_injaz_customer_loc", JSON.stringify({ name: GEOFENCE_CFG.selectedDistrict, dist }));
+          }
+          applyGeofenceUI();
+          showToast(GEOFENCE_CFG.allowed ? "تم تحديد موقعك داخل مركز أبو حماد والقرى" : "خارج نطاق مركز أبو حماد والقرى");
+        },
+        () => {
+          openCustomerLocationModal();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    const _origAddToCart = addToCart;
+    addToCart = function(id, name, price) {
+      if (GEOFENCE_CFG.checked && !GEOFENCE_CFG.allowed) {
+        showToast("الطلب متاح داخل مركز أبو حماد والقرى فقط");
+        return;
+      }
+      _origAddToCart(id, name, price);
+    };
+
+    const _origCheckoutOrder = checkoutOrder;
+    checkoutOrder = async function() {
+      if (GEOFENCE_CFG.checked && !GEOFENCE_CFG.allowed) {
+        showToast("موقعك خارج نطاق مركز أبو حماد والقرى");
+        return;
+      }
+      await _origCheckoutOrder();
+    };
+
+    document.getElementById("current-area").textContent = getSelectedArea().name;
+    renderCategories();
+    renderStores();
+    updateBadges();
+    renderOrders();
+    startCloudSyncLoop();
+    try {
+      const savedLoc = JSON.parse(localStorage.getItem("fi_al_injaz_customer_loc") || "null");
+      if (savedLoc && savedLoc.name) {
+        GEOFENCE_CFG.checked = true;
+        GEOFENCE_CFG.allowed = true;
+        GEOFENCE_CFG.selectedDistrict = savedLoc.name;
+        GEOFENCE_CFG.lastDistanceKm = savedLoc.dist || 0.5;
+        applyGeofenceUI();
+      } else {
+        checkServiceGeofence(false);
+        setTimeout(() => {
+          if (!GEOFENCE_CFG.checked) openCustomerLocationModal();
+        }, 600);
+      }
+    } catch (e) {
+      checkServiceGeofence(false);
+    }
+  </script>
+</body>
+</html>
