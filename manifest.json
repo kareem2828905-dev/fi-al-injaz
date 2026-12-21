@@ -1,9 +1,12 @@
 {
+  "id": "/fi-al-injaz/",
   "name": "في الإنجاز",
   "short_name": "في الإنجاز",
+  "description": "تطبيق في الإنجاز للطلبات والتوصيل السريع في مركز أبو حماد",
   "start_url": "/fi-al-injaz/",
   "scope": "/fi-al-injaz/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "dir": "rtl",
@@ -12,12 +15,14 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
