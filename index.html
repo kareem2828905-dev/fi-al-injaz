@@ -137,25 +137,31 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* شبكة الأقسام بأسلوب طلبات */
+    /* شبكة الأقسام بأسلوب طلبات المطور */
     .cats-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 9px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .cat-tile {
       position: relative;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 5px 8px;
+      background: #fbf7f3;
+      border: 1px solid #efe7de;
+      border-radius: 18px;
+      padding: 12px 5px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.03);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .cat-tile:active { transform: scale(0.97); }
+    .cat-tile.active {
+      border-color: var(--primary);
+      background: #fff3eb;
     }
     .cat-tile.active {
       border-color: var(--primary);
@@ -659,6 +665,73 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 85;
       background: #fff; border-top: 1px solid var(--border);
       padding: 10px 14px 14px;
+    }
+
+
+    .store-subcats-bar {
+      display: flex; gap: 10px; overflow-x: auto;
+      padding: 4px 2px 12px; scrollbar-width: none;
+    }
+    .store-subcats-bar::-webkit-scrollbar { display: none; }
+    .subcat-bubble {
+      min-width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .subcat-ring {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: #fff; border: 2px solid #e5e7eb;
+      display: grid; place-items: center; font-size: 24px; overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .subcat-bubble.active .subcat-ring {
+      border-color: #111827; box-shadow: 0 0 0 2px rgba(17,24,39,0.12);
+    }
+    .subcat-label { font-size: 11px; font-weight: 800; color: var(--text); text-align: center; }
+
+    .store-products-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .product-grid-card {
+      position: relative; background: #fff; border: 1px solid var(--border);
+      border-radius: 18px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: var(--shadow-sm);
+    }
+    .product-grid-img {
+      position: relative; width: 100%; height: 118px; border-radius: 14px;
+      background: var(--surface-2); display: grid; place-items: center;
+      font-size: 32px; overflow: hidden; margin-bottom: 8px;
+    }
+    .product-grid-img img { width: 100%; height: 100%; object-fit: cover; }
+    .grid-save-pill {
+      position: absolute; top: 7px; right: 7px;
+      background: #dcfc77; color: #1a2e05;
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 7px;
+    }
+    .grid-add-fab {
+      position: absolute; bottom: 7px; left: 7px;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid #e5e7eb; background: #fff; color: var(--primary);
+      font-size: 20px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      display: grid; place-items: center;
+    }
+    .store-min-bar {
+      position: sticky; bottom: 72px; z-index: 35;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 14px; margin-top: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; font-weight: 900; box-shadow: var(--shadow-md);
+    }
+    .featured-big-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 18px; padding: 10px 12px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .featured-big-badge {
+      width: 66px; height: 54px; border-radius: 13px;
+      display: grid; place-items: center; color: #fff; font-weight: 900;
+      font-size: 12px; flex-shrink: 0; overflow: hidden;
     }
 
   </style>
@@ -1337,7 +1410,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "fi_al_injaz_app_v7_3";
+    const STORAGE_KEY = "fi_al_injaz_app_v7_5";
     const CLOUD_CFG_KEY = "fi_al_injaz_cloud_cfg";
     const FIREBASE_WEB_API_KEY = "AIzaSyDOSCGzBttbw1B1gTaCgX1Wo-vhy3OwEZY";
     const AUTH_STORAGE_KEY = "fi_al_injaz_auth_v1";
@@ -1501,14 +1574,54 @@
       drivers: [
         { id: "d1", name: "كابتن محمود السيد", phone: "01000000011", vodafonePhone: "01000000011", hasVodafoneCash: true, active: true, cycleOrders: 0, cycleWork: 0, cycleTax: 0, arrears: 0, lifetimeOrders: 0, lifetimeWork: 0, lockedForSettlement: false, lastSettlement: null }
       ],
-      stores: [
+            stores: [
         { key: "chicken_factor", cat: "food", emoji: "🍗", image: CHICKEN_MENU_IMAGES.menu_banner, name: "تشيكن فاكتور — Chicken Factor", desc: "عروض رأس السنة • بروست وساندوتشات وريزو • Hotline 15407", location: "مركز أبو حماد", rating: "4.9", eta: "20-35 دقيقة", featured: true, products: CHICKEN_FACTOR_PRODUCTS },
         { key: "abo_hosny", cat: "food", emoji: "🍖", image: "", name: "أبو حسني — مشويات وكريب وبيتزا", desc: "مشويات وكريب VIP وبيتزا", location: "مركز أبو حماد", rating: "4.9", eta: "25-40 دقيقة", featured: true, products: ABO_HOSNY_PRODUCTS },
+        { key: "toronto_fried", cat: "food", emoji: "🍗", image: "", name: "تورنتو فرايد تشيكن", desc: "فراخ مقرمشة ووجبات سريعة", location: "ش جمال عبد الناصر — أبو حماد", rating: "4.7", eta: "25-40 دقيقة", featured: true, products: [
+          { id: "tf_1", section: "وجبات", emoji: "🍗", image: "", name: "وجبة تورنتو 5 قطع", price: 240, oldPrice: 0 },
+          { id: "tf_2", section: "ساندوتشات", emoji: "🍔", image: "", name: "ساندوتش زنجر سبايسي", price: 115, oldPrice: 0 }
+        ]},
+        { key: "koshary_abu_karim", cat: "food", emoji: "🍲", image: "", name: "كشري أبو كريم", desc: "كشري وطواجن ومكرونات", location: "ش بورسعيد — أبو حماد", rating: "4.8", eta: "15-30 دقيقة", featured: false, products: [
+          { id: "kk_1", section: "كشري", emoji: "🍲", image: "", name: "علبة كشري وسط", price: 45, oldPrice: 0 },
+          { id: "kk_2", section: "طواجن", emoji: "🥘", image: "", name: "طاجن مكرونة باللحمة", price: 85, oldPrice: 0 }
+        ]},
+        { key: "koshary_el_tayeb", cat: "food", emoji: "🍲", image: "", name: "كشري الطيب", desc: "كشري وأرز بلبن وحلويات", location: "ش الجيش — أبو حماد", rating: "4.7", eta: "15-30 دقيقة", featured: false, products: [
+          { id: "kt_1", section: "كشري", emoji: "🍲", image: "", name: "علبة كشري كبيرة", price: 60, oldPrice: 0 }
+        ]},
+        { key: "abo_tarek_rest", cat: "food", emoji: "🍽️", image: "", name: "مطعم أبو طارق — أبو حماد", desc: "مأكولات مصرية ووجبات سريعة", location: "مركز أبو حماد", rating: "4.6", eta: "20-35 دقيقة", featured: false, products: [
+          { id: "at_1", section: "وجبات", emoji: "🍽️", image: "", name: "وجبة مشكل شرقي", price: 165, oldPrice: 0 }
+        ]},
+        { key: "el_qersh_seafood", cat: "food", emoji: "🐟", image: "", name: "مطعم القرش للأسماك", desc: "سي فود وأسماك ومأكولات بحرية", location: "برج أباظة — أبو حماد", rating: "4.7", eta: "30-45 دقيقة", featured: false, products: [
+          { id: "eq_1", section: "أسماك", emoji: "🐟", image: "", name: "وجبة سمك فيليه مقلي", price: 210, oldPrice: 0 }
+        ]},
+        { key: "hi_broast", cat: "food", emoji: "🍗", image: "", name: "هاي بروست", desc: "بروست ووجبات مقلية", location: "مركز أبو حماد", rating: "4.6", eta: "25-40 دقيقة", featured: false, products: [
+          { id: "hb_1", section: "بروست", emoji: "🍗", image: "", name: "وجبة بروست 4 قطع", price: 195, oldPrice: 0 }
+        ]},
+        { key: "el_omda_bakery", cat: "food", emoji: "🥐", image: "", name: "مخبوزات العمدة", desc: "مخبوزات ومعجنات طازجة", location: "ش بورسعيد — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [
+          { id: "ob_1", section: "مخبوزات", emoji: "🥐", image: "", name: "علبة معجنات مشكلة", price: 90, oldPrice: 0 }
+        ]},
+        { key: "makkah_bakery", cat: "food", emoji: "🥖", image: "", name: "مخبوزات مكة", desc: "فطائر ومخبوزات يومية", location: "ش التحرير — أبو حماد", rating: "4.6", eta: "15-25 دقيقة", featured: false, products: [
+          { id: "mb_1", section: "مخبوزات", emoji: "🥖", image: "", name: "فطيرة جبنة رومي", price: 55, oldPrice: 0 }
+        ]},
+        { key: "grocery_store", cat: "grocery", emoji: "🧺", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80", name: "بقالة الإنجاز — سلع يومية", desc: "زيت، سكر، شاي، رز، ألبان، مكرونات ومعلبات", location: "مركز أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: true, products: GROCERY_PRODUCTS },
         { key: "mart", cat: "mart", emoji: "🛒", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80", name: "في الإنجاز مارت", desc: "زيت، سكر، شاي، رز، زبادي، بسكوتات ومنظفات", location: "شارع بورسعيد — أبو حماد", rating: "4.9", eta: "10-15 دقيقة", featured: true, products: GROCERY_PRODUCTS },
         { key: "pharmacy", cat: "pharmacy", emoji: "💊", image: "", name: "صيدليات الشفاء والنور", desc: "أدوية ومستلزمات وطلب بالروشتة", location: "أمام المستشفى العام", rating: "4.9", eta: "15-25 دقيقة", featured: true, products: [
           { id: "p1", section: "أدوية", emoji: "💊", image: "", name: "مسكن ومضاد حرارة", price: 45, oldPrice: 0 },
           { id: "p2", section: "أدوية", emoji: "🧪", image: "", name: "فيتامين سي فوار", price: 65, oldPrice: 75 }
         ]},
+        { key: "ph_ibn_sina", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية ابن سينا", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش الجيش — أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_tayseer", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية التيسير", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "1 ش النقراشي خلف بنك مصر — أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_gohary", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الجوهري", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش عبد المنعم رياض — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_haramain", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الحرمين", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش الجيش — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_hekma", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الحكمة", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش التحرير — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_shifa", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الشفاء", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش الجيش — أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_kamal", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الكمال", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش الجيش — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_madina", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية المدينة المنورة", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش سعد زغلول — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_naggar", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية النجار", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش بورسعيد — أبو حماد", rating: "4.7", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_bilal", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية بلال الكبرى", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "ش التحرير — أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_younis", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية يونس", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "كوبري المركز — أبو حماد", rating: "4.8", eta: "15-25 دقيقة", featured: false, products: [] },
+        { key: "ph_el_aasar", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية الأعصر", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "طريق المزلقان الجديد — أبو حماد", rating: "4.7", eta: "20-30 دقيقة", featured: false, products: [] },
+        { key: "ph_atef_sowa", cat: "pharmacy", emoji: "💊", image: "", name: "صيدلية د. عاطف محمد", desc: "أدوية ومستلزمات طبية وطلب بالروشتة", location: "مساكن طابا — قرية الصوة، أبو حماد", rating: "4.7", eta: "20-35 دقيقة", featured: false, products: [] },
         { key: "hyper", cat: "hyper", emoji: "🏬", image: "", name: "هايبر أبو حماد", desc: "عروض الجملة والمنظفات", location: "طريق الزقازيق", rating: "4.6", eta: "25-45 دقيقة", featured: true, products: [
           { id: "h1", section: "جملة", emoji: "🌾", image: "", name: "أرز مصري 5 كجم", price: 155, oldPrice: 170 }
         ]}
@@ -1850,6 +1963,10 @@
           const parsed = JSON.parse(raw);
           const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
           if (!Array.isArray(merged.promos)) merged.promos = JSON.parse(JSON.stringify(DEFAULT_PROMOS));
+          if (Array.isArray(merged.stores) && !merged.stores.some(s => s.cat === "grocery")) {
+            const gStore = JSON.parse(JSON.stringify(DEFAULT_DATA.stores.find(s => s.key === "grocery_store") || {}));
+            if (gStore.key) merged.stores.unshift(gStore);
+          }
           return merged;
         }
       } catch (e) {}
@@ -1934,6 +2051,13 @@
         setSyncUI(true, "أونلاين مباشر");
         if (!remote) return;
         const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), remote);
+        if (Array.isArray(remote.stores) && remote.stores.length) {
+          const remoteKeys = new Set(remote.stores.map(s => s.key));
+          const missingDefaultStores = (DEFAULT_DATA.stores || []).filter(s => !remoteKeys.has(s.key));
+          if (missingDefaultStores.length) {
+            merged.stores = [...remote.stores, ...missingDefaultStores];
+          }
+        }
         if (remote.orders && typeof remote.orders === "object" && !Array.isArray(remote.orders)) {
           merged.orders = Object.values(remote.orders).sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
         }
@@ -1974,9 +2098,8 @@
       document.getElementById("current-area").textContent = getSelectedArea().name;
       ensureGroceryCatalogMerged();
       if (applySmartImagesToAllProducts(false) > 0) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
-    }
-    ensureGroceryCatalogMerged();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      }
         renderCategories();
       renderPromos();
       renderStores();
@@ -2166,7 +2289,13 @@
       strip.innerHTML = allTile + items;
     }
 
-    function selectCat(catId) { state.cat = catId; renderCategories(); renderStores(); }
+    function selectCat(catId) {
+      state.cat = catId;
+      renderCategories();
+      renderStores();
+      const target = document.getElementById("stores-list");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
     function addPromoToCart(promoId) {
       const promo = (appData.promos || []).find((p) => p.id === promoId);
@@ -2210,14 +2339,19 @@
     function renderFeaturedStores() {
       const row = document.getElementById("featured-stores-row");
       if (!row) return;
-      const featured = (appData.stores || []).slice(0, 6);
-      row.innerHTML = featured.map((s) => `
-        <div class="featured-store-pill" onclick="openStore('${s.key}')">
-          <div class="featured-store-logo">${renderMediaHtml(s.image, s.emoji, s.name)}</div>
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</div>
-            <div style="font-size:11px;color:var(--green);font-weight:800;margin-top:2px;">⚡ ${s.eta || "20 دقيقة"}</div>
-            <div style="font-size:10.5px;color:var(--muted);margin-top:1px;">★ ${s.rating || "4.8"}</div>
+      const featured = (appData.stores || []).slice(0, 4);
+      const colors = ["#ff5a00", "#1d4ed8", "#15803d", "#b45309"];
+      row.style.display = "block";
+      row.innerHTML = featured.map((s, idx) => `
+        <div class="featured-big-card" onclick="openStore('${s.key}')">
+          <div class="featured-big-badge" style="background:${colors[idx % colors.length]};">${renderMediaHtml(s.image, s.emoji, s.name)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${s.desc || ""}</div>
+          </div>
+          <div style="text-align:left;flex-shrink:0;">
+            <div style="font-size:11.5px;font-weight:900;color:var(--primary);">⚡ ${s.eta || "15-30 دقيقة"}</div>
+            <div style="font-size:11px;color:var(--muted);">★ ${s.rating || "4.9"}</div>
           </div>
         </div>
       `).join("");
@@ -2234,7 +2368,10 @@
       };
 
       const filtered = (appData.stores || []).filter((s) => {
-        const matchCat = state.cat === "all" || state.cat === "pickup" || s.cat === state.cat;
+        const matchCat = state.cat === "all" || state.cat === "pickup"
+          || s.cat === state.cat
+          || (state.cat === "grocery" && s.cat === "mart")
+          || (state.cat === "mart" && s.cat === "grocery");
         const productsText = (s.products || []).map((p) => `${p.name} ${p.section || ""} ${p.price}`).join(" ");
         const matchQ = matchTerms(`${s.name} ${s.desc || ""} ${s.location || ""} ${productsText}`);
         return matchCat && matchQ;
@@ -2288,15 +2425,24 @@
       const rawSections = Array.from(new Set(prods.map((p) => p.section).filter(Boolean)));
       const sections = rawSections.sort((a, b) => (a === "عروض تشيكن" ? -1 : b === "عروض تشيكن" ? 1 : 0));
 
-      if (sections.length > 1) {
+            if (sections.length > 1) {
         sectionsStrip.style.display = "flex";
-        const allChip = `<button type="button" class="cat-chip ${state.activeStoreSection === "all" ? "active" : ""}" onclick="selectStoreSection('all')">الكل (${prods.length})</button>`;
-        const chips = sections.map((sec) => {
-          const cnt = prods.filter((p) => p.section === sec).length;
-          const badge = sec === "عروض تشيكن" ? "🔥 " : "";
-          return `<button type="button" class="cat-chip ${state.activeStoreSection === sec ? "active" : ""}" onclick="selectStoreSection('${sec.replace(/'/g, "\\'")}')">${badge}${sec} (${cnt})</button>`;
+        const allBubble = `
+          <div class="subcat-bubble ${state.activeStoreSection === "all" ? "active" : ""}" onclick="selectStoreSection('all')">
+            <div class="subcat-ring">✨</div>
+            <div class="subcat-label">الكل (${prods.length})</div>
+          </div>
+        `;
+        const bubbles = sections.map((sec) => {
+          const sample = prods.find((p) => p.section === sec) || {};
+          return `
+            <div class="subcat-bubble ${state.activeStoreSection === sec ? "active" : ""}" onclick="selectStoreSection('${sec.replace(/'/g, "&#39;")}')">
+              <div class="subcat-ring">${renderMediaHtml(sample.image, sample.emoji || "🏷️", sec)}</div>
+              <div class="subcat-label">${sec}</div>
+            </div>
+          `;
         }).join("");
-        sectionsStrip.innerHTML = allChip + chips;
+        sectionsStrip.innerHTML = allBubble + bubbles;
       } else {
         sectionsStrip.style.display = "none";
       }
@@ -2309,25 +2455,37 @@
       });
 
       const prodContainer = document.getElementById("store-products");
-      prodContainer.innerHTML = visibleProds.length ? visibleProds.map((p) => {
-        const discountPct = (p.oldPrice && p.oldPrice > p.price)
-          ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
-          : 0;
-        return `
-          <div class="product-card">
-            <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-              <div class="product-emoji">${renderMediaHtml(p.image, p.emoji || "🍽️", p.name)}</div>
-              <div style="min-width:0;">
-                ${p.section ? `<span class="meta-tag orange" style="margin-bottom:4px;display:inline-block;">${p.section}</span>` : ""}
-                ${discountPct > 0 ? `<span class="save-badge">وفر ${discountPct}%</span>` : ""}
-                <div style="font-weight:900;font-size:14px;">${p.name}</div>
-                <div class="price">${p.price} ج.م ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ج.م</span>` : ""}</div>
+      const cartCountNow = state.cart.reduce((s, i) => s + i.qty, 0);
+      const cartSubNow = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const minBanner = `
+        <div class="store-min-bar" onclick="openTab('cart')" style="cursor:pointer;">
+          <span>🛍️ ${cartCountNow > 0 ? `في السلة ${cartCountNow} أصناف (${cartSubNow} ج.م)` : "تسوّق الآن وأضف أصنافك إلى السلة!"}</span>
+          <span style="color:var(--primary);">عرض السلة ←</span>
+        </div>
+      `;
+      prodContainer.innerHTML = visibleProds.length
+        ? `<div class="store-products-grid">` + visibleProds.map((p) => {
+            const discountPct = (p.oldPrice && p.oldPrice > p.price)
+              ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+              : 0;
+            return `
+              <div class="product-grid-card">
+                <div>
+                  <div class="product-grid-img">
+                    ${renderMediaHtml(p.image, p.emoji || "🍽️", p.name)}
+                    ${discountPct > 0 ? `<span class="grid-save-pill">وفر ${discountPct}%</span>` : ""}
+                    <button type="button" class="grid-add-fab" onclick="addToCart('${p.id}', '${p.name.replace(/'/g, "&#39;")}', ${p.price}); openStore('${store.key}', false);">+</button>
+                  </div>
+                  <div style="font-weight:900;font-size:13px;line-height:1.35;">${p.name}</div>
+                </div>
+                <div class="price" style="margin-top:6px;">
+                  ${p.price} ج.م
+                  ${p.oldPrice ? `<span class="old-price">${p.oldPrice}</span>` : ""}
+                </div>
               </div>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="addToCart('${p.id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">+ أضف</button>
-          </div>
-        `;
-      }).join("") : '<div class="card empty-state">لا توجد منتجات مطابقة في هذا القسم.</div>';
+            `;
+          }).join("") + `</div>` + minBanner
+        : '<div class="card empty-state">لا توجد منتجات مطابقة في هذا القسم.</div>';
 
       if (switchTab) openTab("store");
     }
@@ -2435,7 +2593,7 @@
           <div class="upsell-card">
             ${saveAmt > 0 ? `<span class="upsell-save">وفر ${saveAmt} ج.م</span>` : ""}
             <div class="upsell-img">${renderMediaHtml(p.image, p.emoji || "🍽️", p.name)}</div>
-            <button type="button" class="upsell-add" onclick="state.activeStoreKey='${store.key}'; addToCart('${p.id}', '${p.name.replace(/'/g, "\'")}', ${p.price}); renderCart();">+</button>
+            <button type="button" class="upsell-add" onclick="state.activeStoreKey='${store.key}'; addToCart('${p.id}', '${p.name.replace(/'/g, "&#39;")}', ${p.price}); renderCart();">+</button>
             <div style="font-size:12px;font-weight:900;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
             <div style="font-size:12px;color:var(--primary);font-weight:900;">${p.price} ج.م</div>
           </div>
@@ -3091,6 +3249,7 @@
       if (btn.dataset.tab !== "admin") btn.addEventListener("click", () => openTab(btn.dataset.tab));
     });
 
+    ensureGroceryCatalogMerged();
     renderCategories();
     renderPromos();
     renderStores();
